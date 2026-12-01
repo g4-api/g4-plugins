@@ -3,6 +3,19 @@
 All notable changes to G4 Plugins are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- Three SAP action plugins, for the `SapNative` platform, replay what the G4 SAP recorder records. They run on the SAP
+  driver only and report an exception on any other driver.
+  - `SendSapVirtualKey` sends a SAP virtual key, such as `0` for Enter, to the window `onElement` resolves, or to the
+    current window: `{{$ --Key:0}}`.
+  - `InvokeSapMethod` calls a SAP GUI Scripting method on a control: `{{$ --Method:setCurrentCell --Arguments:[1,"MATNR"]}}`.
+  - `SetSapProperty` sets a SAP GUI Scripting property on a control: `{{$ --Name:selectedRows --Value:"0"}}`.
+- `Arguments` and `Value` are JSON, so text, numbers and Booleans keep their type. With the `Base64` switch they are
+  the Base64 form of the same JSON.
+
 ## 2026.11.27.180
 
 ### Fixed
