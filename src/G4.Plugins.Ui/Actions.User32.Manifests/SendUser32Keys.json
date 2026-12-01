@@ -54,6 +54,9 @@
 				},
 				"label": "Send User32 Keys",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Send User32 Keys"
 			}
 		}
 	},

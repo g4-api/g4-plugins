@@ -89,6 +89,9 @@
 					"svg": null
 				},
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Move Google Task"
 			}
 		}
 	},

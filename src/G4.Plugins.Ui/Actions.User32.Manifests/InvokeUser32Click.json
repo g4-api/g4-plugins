@@ -58,6 +58,9 @@
 				},
 				"label": "Invoke User32 Click",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Invoke User32 Click"
 			}
 		}
 	},

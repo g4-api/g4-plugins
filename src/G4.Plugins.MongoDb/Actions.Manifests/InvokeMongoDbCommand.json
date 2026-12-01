@@ -94,6 +94,9 @@
 				},
 				"label": "Invoke MongoDB Command",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Invoke MongoDB Command"
 			}
 		}
 	},

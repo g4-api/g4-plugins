@@ -85,6 +85,9 @@
 					"svg": null
 				},
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Export Google Task Lists"
 			}
 		}
 	},

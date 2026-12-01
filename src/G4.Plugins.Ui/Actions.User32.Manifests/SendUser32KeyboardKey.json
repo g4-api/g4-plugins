@@ -58,6 +58,9 @@
 				},
 				"label": "Send User32 Keyboard Key",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Send User32 Keyboard Key"
 			}
 		}
 	},

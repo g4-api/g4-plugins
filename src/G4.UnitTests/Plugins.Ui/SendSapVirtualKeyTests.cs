@@ -36,7 +36,11 @@ namespace G4.UnitTests.Plugins.Ui
             var rule = NewRule(argument: "{{$ --Key:0}}", onElement: string.Empty);
 
             // Act: run the plugin with an inherited element.
-            var plugin = Invoke<SendSapVirtualKey>(driver, rule, By.Custom.Positive()).Plugin;
+            var plugin = Invoke<SendSapVirtualKey>(
+                driver,
+                rule,
+                By.Custom.Positive()
+            ).Plugin;
 
             // Assert: the key went to the current window, not to a window derived from the inherited element.
             var (virtualKey, window, isCurrentWindow) = driver.VirtualKeyCalls.Single();
@@ -90,7 +94,10 @@ namespace G4.UnitTests.Plugins.Ui
         {
             // Arrange: a window locator the simulated SAP session does not know.
             var driver = NewDriver();
-            var rule = NewRule(argument: "{{$ --Key:0}}", onElement: "//GuiMainWindow[@id='missing']");
+            var rule = NewRule(
+                argument: "{{$ --Key:0}}",
+                onElement: "//GuiMainWindow[@id='missing']"
+            );
 
             // Act and Assert: the lookup fails with the driver's timeout.
             Assert.Throws<WebDriverTimeoutException>(() => Invoke<SendSapVirtualKey>(driver, rule));
@@ -213,11 +220,18 @@ namespace G4.UnitTests.Plugins.Ui
             // Register each element under the locator a rule uses, with the SAP identifier the locator names.
             const string sessionId = "/app/con[0]/ses[0]";
             var driver = new SapSimulatorDriver();
-            driver.Elements[WindowLocator] = new SapSimulatorElement(parent: driver, sapId: sessionId + "/wnd[0]");
+            driver.Elements[WindowLocator] = new SapSimulatorElement(
+                parent: driver,
+                sapId: sessionId + "/wnd[0]"
+            );
             driver.Elements[PopupControlLocator] = new SapSimulatorElement(
                 parent: driver,
-                sapId: sessionId + "/wnd[1]/usr/btnOK");
-            driver.Elements[SessionLocator] = new SapSimulatorElement(parent: driver, sapId: sessionId);
+                sapId: sessionId + "/wnd[1]/usr/btnOK"
+            );
+            driver.Elements[SessionLocator] = new SapSimulatorElement(
+                parent: driver,
+                sapId: sessionId
+            );
 
             return driver;
         }

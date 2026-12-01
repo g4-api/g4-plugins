@@ -27,6 +27,9 @@
 				},
 				"model": "ContentRuleModel",
 				"switchable": true
+			},
+			"mcp": {
+				"title": "Web Element Content"
 			}
 		}
 	},

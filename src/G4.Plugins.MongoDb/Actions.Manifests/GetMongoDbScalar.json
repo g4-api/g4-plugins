@@ -90,6 +90,9 @@
 				},
 				"label": "Get MongoDB Scalar",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Get MongoDB Scalar"
 			}
 		}
 	},

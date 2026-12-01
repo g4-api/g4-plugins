@@ -97,6 +97,9 @@
 					"svg": null
 				},
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Edit Gmail Message"
 			}
 		}
 	},

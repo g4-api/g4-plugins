@@ -16,6 +16,14 @@ All notable changes to G4 Plugins are documented in this file. The format is bas
 - `Arguments` and `Value` are JSON, so text, numbers and Booleans keep their type. With the `Base64` switch they are
   the Base64 form of the same JSON.
 
+### Changed
+
+- Every manifest that carries `context.integration.sequentialWorkflow` now also carries `context.integration.mcp.title`,
+  the name the plugin shows as a tool. The 58 manifests that lacked it take the title from their workflow label, or
+  from their key when they have no label.
+- The three SAP manifests were rewritten section by section: more examples (toolbar button, tree node, popup, scroll
+  position), the driver route in `protocol`, and the limits of the SAP driver in their descriptions.
+
 ## 2026.11.27.180
 
 ### Fixed

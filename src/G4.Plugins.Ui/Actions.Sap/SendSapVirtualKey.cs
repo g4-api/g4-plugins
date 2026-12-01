@@ -13,7 +13,8 @@ namespace G4.Plugins.Ui.Actions.Sap
 {
     [G4Plugin(
         assembly: "G4.Plugins.Ui, Version=10.0.0.0, Culture=neutral, PublicKeyToken=null",
-        manifest: $"G4.Plugins.Ui.Actions.Sap.Manifests.{nameof(SendSapVirtualKey)}.json")]
+        manifest: $"G4.Plugins.Ui.Actions.Sap.Manifests.{nameof(SendSapVirtualKey)}.json"
+    )]
     public class SendSapVirtualKey(G4PluginSetupModel pluginSetup) : PluginBase(pluginSetup)
     {
         // The longest time, in seconds, the window pattern may run on an element identifier before the step fails,
@@ -35,7 +36,12 @@ namespace G4.Plugins.Ui.Actions.Sap
             {
                 var message = $"The {nameof(SendSapVirtualKey)} plugin requires the SAP driver (SapDriver), " +
                     $"but the session uses '{WebDriver?.GetType().Name ?? "no driver"}'.";
-                return NewFailureResponse(plugin: this, rule, exception: new NotSupportedException(message));
+
+                return NewFailureResponse(
+                    plugin: this,
+                    rule,
+                    exception: new NotSupportedException(message)
+                );
             }
 
             // Read the SAP virtual key number, such as 0 for Enter or 3 for Back, with the invariant culture so the
@@ -45,7 +51,8 @@ namespace G4.Plugins.Ui.Actions.Sap
                 s: keyData,
                 style: NumberStyles.Integer,
                 provider: CultureInfo.InvariantCulture,
-                result: out var virtualKey);
+                result: out var virtualKey
+            );
 
             // Report a key that is not a whole number and send nothing, so a typing mistake never reaches SAP GUI
             // as another key.
@@ -53,7 +60,12 @@ namespace G4.Plugins.Ui.Actions.Sap
             {
                 var message = $"The {nameof(SendSapVirtualKey)} plugin requires a whole number in the Key parameter, " +
                     $"but received '{keyData}'.";
-                return NewFailureResponse(plugin: this, rule, exception: new FormatException(message));
+
+                return NewFailureResponse(
+                    plugin: this,
+                    rule,
+                    exception: new FormatException(message)
+                );
             }
 
             // Send the key to the current window when the rule names no element. An element inherited from a loop
@@ -61,6 +73,7 @@ namespace G4.Plugins.Ui.Actions.Sap
             if (string.IsNullOrEmpty(rule.OnElement))
             {
                 sapDriver.SendVirtualKey(virtualKey);
+
                 return this.NewPluginResponse();
             }
 
@@ -77,7 +90,12 @@ namespace G4.Plugins.Ui.Actions.Sap
             {
                 var message = $"The {nameof(SendSapVirtualKey)} plugin cannot resolve a SAP window, such as wnd[0], " +
                     $"from the element located by '{rule.OnElement}'.";
-                return NewFailureResponse(plugin: this, rule, exception: new NoSuchWindowException(message));
+
+                return NewFailureResponse(
+                    plugin: this,
+                    rule,
+                    exception: new NoSuchWindowException(message)
+                );
             }
 
             // Send the key to the resolved window; a window that is no longer open fails with the driver's exception.
@@ -92,7 +110,8 @@ namespace G4.Plugins.Ui.Actions.Sap
         private static PluginResponseModel NewFailureResponse(
             PluginBase plugin,
             G4RuleModelBase rule,
-            Exception exception)
+            Exception exception
+        )
         {
             // Record the failure against the rule so the report names the step that failed.
             plugin.AddExceptions(new G4ExceptionModel(rule, exception));
@@ -115,7 +134,8 @@ namespace G4.Plugins.Ui.Actions.Sap
                 input: identifier,
                 pattern: WindowPattern,
                 options: RegexOptions.None,
-                matchTimeout: TimeSpan.FromSeconds(PatternTimeoutSeconds));
+                matchTimeout: TimeSpan.FromSeconds(PatternTimeoutSeconds)
+            );
 
             // Return the window name, or an empty value when the identifier names no window.
             return match.Success

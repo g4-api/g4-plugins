@@ -42,6 +42,9 @@
 				},
 				"label": "Set User32 Focus",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Set User32 Focus"
 			}
 		}
 	},

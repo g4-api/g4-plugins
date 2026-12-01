@@ -12,14 +12,16 @@ namespace G4.Plugins.Ui.Actions.Sap
 {
     [G4Plugin(
         assembly: "G4.Plugins.Ui, Version=10.0.0.0, Culture=neutral, PublicKeyToken=null",
-        manifest: $"G4.Plugins.Ui.Actions.Sap.Manifests.{nameof(SetSapProperty)}.json")]
+        manifest: $"G4.Plugins.Ui.Actions.Sap.Manifests.{nameof(SetSapProperty)}.json"
+    )]
     public class SetSapProperty(G4PluginSetupModel pluginSetup) : PluginBase(pluginSetup)
     {
         // Decodes Base64 input as strict UTF-8, so bytes that are not text fail the step instead of reaching SAP GUI
         // as replacement characters.
         private static readonly UTF8Encoding StrictEncoding = new(
             encoderShouldEmitUTF8Identifier: false,
-            throwOnInvalidBytes: true);
+            throwOnInvalidBytes: true
+        );
 
         protected override PluginResponseModel OnSend(PluginDataModel pluginData)
         {
@@ -32,7 +34,12 @@ namespace G4.Plugins.Ui.Actions.Sap
             {
                 var message = $"The {nameof(SetSapProperty)} plugin requires the SAP driver (SapDriver), " +
                     $"but the session uses '{WebDriver?.GetType().Name ?? "no driver"}'.";
-                return NewFailureResponse(plugin: this, rule, exception: new NotSupportedException(message));
+
+                return NewFailureResponse(
+                    plugin: this,
+                    rule,
+                    exception: new NotSupportedException(message)
+                );
             }
 
             // Read the SAP GUI Scripting property name; the manifest makes it mandatory, so it is never empty here.
@@ -43,16 +50,19 @@ namespace G4.Plugins.Ui.Actions.Sap
 
             try
             {
-                value = ConvertToValue(json: ResolveValueJson(plugin: this, pluginData));
+                var json = ResolveValueJson(plugin: this, pluginData);
+                value = ConvertToValue(json);
             }
-            catch (Exception exception)
+            catch (Exception e)
             {
-                // Report Base64 that does not decode and JSON that is not one plain value.
-                var detail = exception.GetBaseException().Message;
+                // Include the root cause in the value format error and preserve the original exception.
+                var detail = e.GetBaseException().Message;
                 var message = $"The {nameof(SetSapProperty)} plugin cannot read the Value parameter " +
                     $"as one JSON text, number, true, false or null value: {detail}";
-                var failure = new FormatException(message, innerException: exception);
-                return NewFailureResponse(plugin: this, rule, exception: failure);
+                var exception = new FormatException(message, innerException: e);
+
+                // Return the format error as a plugin failure response for this rule.
+                return NewFailureResponse(plugin: this, rule, exception);
             }
 
             // Locate the SAP control the rule names; a lookup that finds nothing fails with the driver's own
@@ -64,7 +74,12 @@ namespace G4.Plugins.Ui.Actions.Sap
             {
                 var message = $"The {nameof(SetSapProperty)} plugin requires the SAP control in OnElement, " +
                     "but the rule resolved no element.";
-                return NewFailureResponse(plugin: this, rule, exception: new NoSuchElementException(message));
+
+                return NewFailureResponse(
+                    plugin: this,
+                    rule,
+                    exception: new NoSuchElementException(message)
+                );
             }
 
             // Report an element that is not a SAP control and set nothing, because only the SAP driver's elements
@@ -73,7 +88,12 @@ namespace G4.Plugins.Ui.Actions.Sap
             {
                 var message = $"The {nameof(SetSapProperty)} plugin requires a SAP driver (SapDriver) element, " +
                     $"but the element is '{element.GetType().Name}'.";
-                return NewFailureResponse(plugin: this, rule, exception: new NotSupportedException(message));
+
+                return NewFailureResponse(
+                    plugin: this,
+                    rule,
+                    exception: new NotSupportedException(message)
+                );
             }
 
             // Assign the value to the property; a property the driver does not allow, or a control that is gone,
@@ -84,54 +104,18 @@ namespace G4.Plugins.Ui.Actions.Sap
         }
 
         // Converts the JSON text of the Value parameter into the .NET value SAP GUI Scripting receives, keeping the
-        // JSON type: text stays a string, a number without a fraction stays a whole number (Int32, or Int64 when it
-        // does not fit), any other number becomes a Double, true and false stay Booleans, and null stays null. A
-        // redacted "***" is ordinary text. Text that is not JSON, an array, or an object throws, and the caller
-        // reports it. The helper has no side effects.
+        // JSON type: text stays a string, a whole number stays a whole number, any other number becomes a Double,
+        // true and false stay Booleans, and null stays null, which clears the property. A redacted "***" is ordinary
+        // text. Text that is not JSON, an array, or an object throws, and the caller reports it. The helper has no
+        // side effects.
         private static object ConvertToValue(string json)
         {
             // Parse the text once; the document is released as soon as the value is copied out of it.
             using var document = JsonDocument.Parse(json);
-            var item = document.RootElement;
 
-            // Keep text as text, so the text "0" never turns into the number 0.
-            if (item.ValueKind == JsonValueKind.String)
-            {
-                return item.GetString();
-            }
-
-            // Keep a whole number as a whole number, because SAP GUI rejects a floating-point row index or position.
-            if (item.ValueKind == JsonValueKind.Number && item.TryGetInt32(out var number))
-            {
-                return number;
-            }
-
-            if (item.ValueKind == JsonValueKind.Number && item.TryGetInt64(out var longNumber))
-            {
-                return longNumber;
-            }
-
-            // Pass a number with a fraction or an exponent as a floating-point number.
-            if (item.ValueKind == JsonValueKind.Number)
-            {
-                return item.GetDouble();
-            }
-
-            // Keep Booleans as Booleans.
-            if (item.ValueKind is JsonValueKind.True or JsonValueKind.False)
-            {
-                return item.GetBoolean();
-            }
-
-            // Keep an explicit null, which clears the property.
-            if (item.ValueKind == JsonValueKind.Null)
-            {
-                return null;
-            }
-
-            // Reject arrays and objects, which SAP GUI Scripting cannot assign as one value.
-            var message = $"A JSON {item.ValueKind} is not a text, number, true, false or null value.";
-            throw new FormatException(message);
+            // Convert the one value with the shared conversion, so a property receives the same .NET types as a
+            // method argument; an array or an object throws there.
+            return document.RootElement.ConvertToValue();
         }
 
         // Reports a failure the plugin detected before it called the SAP control. The exception is added to the
@@ -140,7 +124,8 @@ namespace G4.Plugins.Ui.Actions.Sap
         private static PluginResponseModel NewFailureResponse(
             PluginBase plugin,
             G4RuleModelBase rule,
-            Exception exception)
+            Exception exception
+        )
         {
             // Record the failure against the rule so the report names the step that failed.
             plugin.AddExceptions(new G4ExceptionModel(rule, exception));

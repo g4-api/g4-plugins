@@ -54,6 +54,9 @@
 				},
 				"label": "Invoke User32 Double Click",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Invoke User32 Double Click"
 			}
 		}
 	},

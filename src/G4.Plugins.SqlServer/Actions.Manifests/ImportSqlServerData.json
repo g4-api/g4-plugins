@@ -74,6 +74,9 @@
 				},
 				"label": "Import SQL Server Data",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Import SQL Server Data"
 			}
 		}
 	},

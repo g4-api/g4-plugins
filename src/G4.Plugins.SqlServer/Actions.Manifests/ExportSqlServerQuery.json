@@ -114,6 +114,9 @@
 				},
 				"label": "Export SQL Server Query",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Export SQL Server Query"
 			}
 		}
 	},
