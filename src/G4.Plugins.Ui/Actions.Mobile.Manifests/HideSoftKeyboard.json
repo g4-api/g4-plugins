@@ -49,6 +49,9 @@
 				},
 				"label": "Hide Soft Keyboard",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Hide Soft Keyboard"
 			}
 		}
 	},

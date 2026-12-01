@@ -102,6 +102,9 @@
 				},
 				"label": "Invoke MongoDB Aggregate",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Invoke MongoDB Aggregate"
 			}
 		}
 	},

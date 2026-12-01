@@ -58,6 +58,9 @@
 				},
 				"label": "Send Gmail Message Reply",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Send Gmail Message Reply"
 			}
 		}
 	},

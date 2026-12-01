@@ -93,6 +93,9 @@
 					"svg": null
 				},
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Remove Google Task List"
 			}
 		}
 	},

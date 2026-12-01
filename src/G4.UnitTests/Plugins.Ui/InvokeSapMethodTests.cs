@@ -288,7 +288,10 @@ namespace G4.UnitTests.Plugins.Ui
         {
             // Register the SAP control the rules target and an element that has no SAP members.
             var driver = new SapSimulatorDriver();
-            driver.Elements[ControlLocator] = new SapSimulatorElement(parent: driver, sapId: ControlId);
+            driver.Elements[ControlLocator] = new SapSimulatorElement(
+                parent: driver,
+                sapId: ControlId
+            );
             driver.Elements[PlainLocator] = new SimulatorElement(parent: driver);
 
             return driver;

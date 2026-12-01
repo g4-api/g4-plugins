@@ -94,6 +94,9 @@
 				},
 				"label": "Add File",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Add File"
 			}
 		}
 	},

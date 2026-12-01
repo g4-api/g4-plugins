@@ -95,6 +95,9 @@
 				},
 				"label": "MongoDB Data Collector",
 				"model": "DataCollectorRuleModel"
+			},
+			"mcp": {
+				"title": "MongoDB Data Collector"
 			}
 		}
 	},

@@ -62,6 +62,9 @@
 				},
 				"label": "Move User32 Mouse",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Move User32 Mouse"
 			}
 		}
 	},

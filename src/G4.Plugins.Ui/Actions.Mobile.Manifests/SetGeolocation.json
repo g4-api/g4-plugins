@@ -47,6 +47,9 @@
 				},
 				"label": "Set Geolocation",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Set Geolocation"
 			}
 		}
 	},

@@ -98,6 +98,9 @@
 				},
 				"label": "Invoke MongoDB Write",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Invoke MongoDB Write"
 			}
 		}
 	},

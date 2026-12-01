@@ -110,6 +110,9 @@
 				},
 				"label": "Invoke SQL Server Non-Query",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Invoke SQL Server Non-Query"
 			}
 		}
 	},

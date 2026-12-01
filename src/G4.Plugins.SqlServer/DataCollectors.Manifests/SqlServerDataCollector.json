@@ -75,6 +75,9 @@
 				},
 				"label": "SQL Server Data Collector",
 				"model": "DataCollectorRuleModel"
+			},
+			"mcp": {
+				"title": "SQL Server Data Collector"
 			}
 		}
 	},

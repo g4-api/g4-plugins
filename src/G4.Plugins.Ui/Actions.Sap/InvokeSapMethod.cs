@@ -13,7 +13,8 @@ namespace G4.Plugins.Ui.Actions.Sap
 {
     [G4Plugin(
         assembly: "G4.Plugins.Ui, Version=10.0.0.0, Culture=neutral, PublicKeyToken=null",
-        manifest: $"G4.Plugins.Ui.Actions.Sap.Manifests.{nameof(InvokeSapMethod)}.json")]
+        manifest: $"G4.Plugins.Ui.Actions.Sap.Manifests.{nameof(InvokeSapMethod)}.json"
+    )]
     public class InvokeSapMethod(G4PluginSetupModel pluginSetup) : PluginBase(pluginSetup)
     {
         // Decodes Base64 input as strict UTF-8, so bytes that are not text fail the step instead of reaching SAP GUI
@@ -50,7 +51,8 @@ namespace G4.Plugins.Ui.Actions.Sap
 
             try
             {
-                arguments = ConvertToArguments(json: ResolveArgumentsJson(plugin: this, pluginData));
+                var json = ResolveArgumentsJson(plugin: this, pluginData);
+                arguments = ConvertToArguments(json);
             }
             catch (Exception e)
             {
@@ -73,7 +75,7 @@ namespace G4.Plugins.Ui.Actions.Sap
             {
                 var message = $"The {nameof(InvokeSapMethod)} plugin requires the SAP control in OnElement, " +
                     "but the rule resolved no element.";
-                
+
                 return NewFailureResponse(
                     plugin: this,
                     rule,
@@ -87,7 +89,7 @@ namespace G4.Plugins.Ui.Actions.Sap
             {
                 var message = $"The {nameof(InvokeSapMethod)} plugin requires a SAP driver (SapDriver) element, " +
                     $"but the element is '{element.GetType().Name}'.";
-                
+
                 return NewFailureResponse(
                     plugin: this,
                     rule,
@@ -140,7 +142,8 @@ namespace G4.Plugins.Ui.Actions.Sap
         private static PluginResponseModel NewFailureResponse(
             PluginBase plugin,
             G4RuleModelBase rule,
-            Exception exception)
+            Exception exception
+        )
         {
             // Record the failure against the rule so the report names the step that failed.
             plugin.AddExceptions(new G4ExceptionModel(rule, exception));
@@ -156,7 +159,10 @@ namespace G4.Plugins.Ui.Actions.Sap
         private static string ResolveArgumentsJson(PluginBase plugin, PluginDataModel pluginData)
         {
             // Read the value as the rule carries it; a rule without arguments yields an empty text.
-            var argumentsData = pluginData.Parameters.Get(key: "Arguments", defaultValue: string.Empty);
+            var argumentsData = pluginData.Parameters.Get(
+                key: "Arguments",
+                defaultValue: string.Empty
+            );
 
             // Use plain JSON as it is; an empty value has nothing to decode.
             var isBase64 = pluginData.Parameters.ContainsKey(key: "Base64");
