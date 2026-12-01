@@ -15,6 +15,7 @@ All notable changes to G4 Plugins are documented in this file. The format is bas
   - `SetSapProperty` sets a SAP GUI Scripting property on a control: `{{$ --Name:selectedRows --Value:"0"}}`.
 - `Arguments` and `Value` are JSON, so text, numbers and Booleans keep their type. With the `Base64` switch they are
   the Base64 form of the same JSON.
+- The documentation pages of the three SAP plugins are in `docs/Actions`, and `docs/Home.md` lists them.
 
 ### Changed
 
