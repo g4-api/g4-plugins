@@ -121,6 +121,9 @@ ipch/
 *.vspx
 *.sap
 
+# The SAP action plugins live in a folder named Actions.Sap, which the profiler pattern above also matches
+!src/G4.Plugins.Ui/Actions.Sap/
+
 # Visual Studio Trace Files
 *.e2e
 

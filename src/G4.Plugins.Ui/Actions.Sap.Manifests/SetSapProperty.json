@@ -1,0 +1,290 @@
+{
+	"author": {
+		"link": "https://www.linkedin.com/in/roei-sabag-247aa18/",
+		"name": "Roei Sabag"
+	},
+	"categories": [
+		"Sap"
+	],
+	"context": {
+		"integration": {
+			"github": {
+				"document": "https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SetSapProperty.md",
+				"source": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Sap/SetSapProperty.cs"
+			},
+			"rag": {
+				"description": "SetSapProperty assigns a value to a SAP GUI Scripting property of a SAP control, such as the selected rows of a grid. It checks the driver, the element, and the JSON value before assigning, accepts values built at run time or encoded as Base64, and keeps the value's type, so SAP steps stay reliable.",
+				"qa": [
+					{
+						"question": "What does SetSapProperty do?",
+						"answer": "It sets one SAP GUI Scripting property, such as selectedRows, on the SAP control located by OnElement."
+					},
+					{
+						"question": "Which parameters does SetSapProperty support?",
+						"answer": "Name (the property name) and Value (one JSON value) are mandatory; Base64 is a switch that decodes Value first."
+					},
+					{
+						"question": "How does SetSapProperty fit into a G4 flow?",
+						"answer": "It is an Action task that uses ActionRuleModel and runs in a SAP driver session. Documentation: https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SetSapProperty.md Source: https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Sap/SetSapProperty.cs"
+					},
+					{
+						"question": "How do I pass text instead of a number to SetSapProperty?",
+						"answer": "Put the text in double quotes: --Value:\"0\" assigns the text 0, and --Value:0 assigns the number 0."
+					},
+					{
+						"question": "How is a SetSapProperty rule defined?",
+						"answer": "Use pluginName SetSapProperty, an OnElement locator, and an argument such as {{$ --Name:selectedRows --Value:\"0\"}}."
+					},
+					{
+						"question": "What is the SetSapProperty manifest version and author?",
+						"answer": "The manifest version is 4 and the author is Roei Sabag."
+					},
+					{
+						"question": "How does the SetSapProperty manifest summarize the plugin?",
+						"answer": "It assigns one typed JSON value to a SAP GUI Scripting property of a SAP control."
+					},
+					{
+						"question": "What happens when SetSapProperty cannot set the property?",
+						"answer": "It reports an error and sets nothing when the driver or the element is not from the SAP driver, or when Value is not valid Base64 or not one plain JSON value."
+					}
+				]
+			},
+			"sequentialWorkflow": {
+				"$type": "Action",
+				"componentType": "task",
+				"iconProvider": {
+					"name": "gears",
+					"svg": null
+				},
+				"label": "Set SAP Property",
+				"model": "ActionRuleModel"
+			}
+		}
+	},
+	"description": [
+		"### Purpose",
+		"",
+		"Sets one SAP GUI Scripting property on a SAP control, such as the selected rows of a grid or a scroll position.",
+		"The value is written as one JSON value, so text, numbers, and Booleans keep their type on the way to SAP GUI.",
+		"It changes control state that a plain click or typed text cannot change.",
+		"",
+		"### Key Features and Functionality",
+		"",
+		"| Feature | Description |",
+		"| --- | --- |",
+		"| Property Assignment | Assigns `Value` to the property named by `Name` on the control located by `OnElement`. |",
+		"| Typed Value | Keeps the JSON type: quoted text stays text, whole numbers stay whole numbers, and `true` or `false` stay Booleans. |",
+		"| Null Value | Assigns an empty value when `Value` is `null`. |",
+		"| Base64 Value | Decodes `Value` from Base64 when the `Base64` switch is present, then resolves the macros of the decoded text. |",
+		"| Reported Failures | Reports an error and sets nothing when the driver, the element, or the value is not valid. |",
+		"",
+		"### Usages in RPA",
+		"",
+		"| Use Case | Description |",
+		"| --- | --- |",
+		"| Row Selection | Selects the rows of a SAP grid before a toolbar action runs on them. |",
+		"| Scrolling | Moves the scroll position of a SAP table or screen area to reach more rows. |",
+		"| Grid Positioning | Sets the current row, the current column, or the first visible row of a SAP grid. |",
+		"",
+		"### Usages in Automation Testing",
+		"",
+		"| Use Case | Description |",
+		"| --- | --- |",
+		"| State Setup | Puts a SAP control into a known state before a test checks its behavior. |",
+		"| Selection Behavior | Verifies that a SAP screen reacts to a changed selection or scroll position. |",
+		"",
+		"### Requirements and Limitations",
+		"",
+		"A SAP driver session and a SAP control in `OnElement` are required; otherwise the action reports an error and sets nothing.",
+		"The SAP driver accepts only the properties on its allow-list for the type of control.",
+		"The value is one plain JSON value: quoted text, a number, `true`, `false`, or `null`."
+	],
+	"examples": [
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"The located element is not a SAP control",
+						"The session does not use the SAP driver",
+						"Value is text without double quotes"
+					],
+					"expected_result": "The grid selects its first row.",
+					"notes": "Quoted JSON is text and unquoted digits are a number; SAP GUI Scripting tells the two apart. The SAP driver accepts only the properties on its allow-list for the type of control.",
+					"use_case": "set_text_property",
+					"version": "4"
+				},
+				"labels": [
+					"GridView",
+					"PropertyAssignment",
+					"RowSelection",
+					"Sap",
+					"SapScripting"
+				]
+			},
+			"description": [
+				"### Set a property to a text value",
+				"",
+				"The rule locates a SAP grid with the `Xpath` locator and sets its `selectedRows` property.",
+				"The `{{$ --Name:selectedRows --Value:\"0\"}}` parameter syntax binds the property name and one JSON value.",
+				"The quoted value `\"0\"` is assigned as the text `0`, not as a number."
+			],
+			"rule": {
+				"$type": "Action",
+				"argument": "{{$ --Name:selectedRows --Value:\"0\"}}",
+				"locator": "Xpath",
+				"onElement": "//GuiShell[@id='/app/con[0]/ses[0]/wnd[0]/usr/cntlGRID/shellcont/shell']",
+				"pluginName": "SetSapProperty"
+			}
+		},
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"The control is not found before the search timeout",
+						"The session does not use the SAP driver"
+					],
+					"expected_result": "The grid scrolls so that row 20 is its first visible row.",
+					"notes": "A number without a fraction is assigned as a whole number, which SAP GUI needs for a row or a position. A number with a fraction is assigned as a floating-point number.",
+					"use_case": "set_number_property",
+					"version": "4"
+				},
+				"labels": [
+					"GridView",
+					"NumberValue",
+					"PropertyAssignment",
+					"Sap",
+					"Scrolling"
+				]
+			},
+			"description": [
+				"### Set a property to a number value",
+				"",
+				"The rule locates a SAP grid with the `Xpath` locator and sets its `firstVisibleRow` property.",
+				"The `{{$ --Name:firstVisibleRow --Value:20}}` parameter syntax binds the property name and one JSON value.",
+				"The unquoted value `20` is assigned as a whole number."
+			],
+			"rule": {
+				"$type": "Action",
+				"argument": "{{$ --Name:firstVisibleRow --Value:20}}",
+				"locator": "Xpath",
+				"onElement": "//GuiShell[@id='/app/con[0]/ses[0]/wnd[0]/usr/cntlGRID/shellcont/shell']",
+				"pluginName": "SetSapProperty"
+			}
+		},
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"The decoded text is not one JSON value",
+						"The session does not use the SAP driver",
+						"Value is not valid Base64"
+					],
+					"expected_result": "The grid makes MATNR its current column.",
+					"notes": "Base64 works with any value and is needed when the JSON holds whitespace followed by two dashes, or a macro expression. Macros in the decoded text are resolved after decoding.",
+					"use_case": "set_property_with_base64_value",
+					"version": "4"
+				},
+				"labels": [
+					"Base64",
+					"GridView",
+					"PropertyAssignment",
+					"Sap",
+					"SapScripting"
+				]
+			},
+			"description": [
+				"### Set a property with a Base64 value",
+				"",
+				"The rule sets the `currentCellColumn` property of a SAP grid with the JSON value `\"MATNR\"` encoded as Base64.",
+				"The `{{$ --Name:... --Value:... --Base64}}` parameter syntax binds the property name, the encoded value, and the switch.",
+				"The plugin decodes the value first and assigns the text `MATNR`."
+			],
+			"rule": {
+				"$type": "Action",
+				"argument": "{{$ --Name:currentCellColumn --Value:Ik1BVE5SIg== --Base64}}",
+				"locator": "Xpath",
+				"onElement": "//GuiShell[@id='/app/con[0]/ses[0]/wnd[0]/usr/cntlGRID/shellcont/shell']",
+				"pluginName": "SetSapProperty"
+			}
+		}
+	],
+	"key": "SetSapProperty",
+	"namespace": "G4.Plugins.Ui",
+	"parameters": [
+		{
+			"description": [
+				"Tells the plugin that `Value` holds the Base64 (UTF-8) form of the JSON value, and decodes it first.",
+				"After decoding, the macros in the decoded text are resolved, because the engine cannot see them while the value is encoded.",
+				"Use it when the JSON holds whitespace followed by two dashes, which the argument parser reads as a new parameter.",
+				"Text that is not valid Base64 reports an error and nothing is set."
+			],
+			"mandatory": false,
+			"name": "Base64",
+			"type": "Switch"
+		},
+		{
+			"description": [
+				"Names the SAP GUI Scripting property to set, such as `selectedRows` or `verticalScrollbar.position`.",
+				"The SAP driver accepts only the properties on its allow-list for the type of control."
+			],
+			"mandatory": true,
+			"name": "Name",
+			"type": "String"
+		},
+		{
+			"description": [
+				"Holds the value to assign as one JSON value: quoted text, a number, `true`, `false`, or `null`.",
+				"The JSON type is kept, so `\"0\"` assigns the text 0 and `0` assigns the number 0.",
+				"A redacted value such as `\"***\"` is assigned as ordinary text.",
+				"A value that is not one plain JSON value reports an error and nothing is set."
+			],
+			"mandatory": true,
+			"name": "Value",
+			"type": "String|Json"
+		}
+	],
+	"platforms": [
+		"SapNative"
+	],
+	"pluginType": "Action",
+	"properties": [
+		{
+			"description": [
+				"Carries the parameter expression that passes the property name and its value to the plugin.",
+				"Use the `{{$ --Name:Property --Value:JsonValue}}` format; the expression is parsed into a parameters dictionary before the plugin runs."
+			],
+			"mandatory": true,
+			"name": "Argument",
+			"type": "String|Expression"
+		},
+		{
+			"default": "Xpath",
+			"description": [
+				"Sets the strategy used to find the SAP element named in `OnElement`.",
+				"`Xpath` is the default and matches the locators a SAP recording writes."
+			],
+			"mandatory": false,
+			"name": "Locator",
+			"type": "String"
+		},
+		{
+			"description": [
+				"Names the SAP control whose property is set, such as a grid or a table.",
+				"The value is required, because a property always belongs to one control."
+			],
+			"mandatory": true,
+			"name": "OnElement",
+			"type": "String"
+		}
+	],
+	"protocol": {
+		"apiDocumentation": "None",
+		"w3c": "None"
+	},
+	"summary": [
+		"Sets a SAP GUI Scripting property on a SAP control, such as the selected rows of a grid or a scroll position.",
+		"Keeps the JSON type of the value, so text, numbers, and Booleans reach SAP unchanged.",
+		"Prepares SAP control state that a plain click or typed text cannot change."
+	],
+	"version": "4"
+}

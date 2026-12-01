@@ -1,0 +1,229 @@
+{
+	"author": {
+		"link": "https://www.linkedin.com/in/roei-sabag-247aa18/",
+		"name": "Roei Sabag"
+	},
+	"categories": [
+		"Sap"
+	],
+	"context": {
+		"integration": {
+			"github": {
+				"document": "https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SendSapVirtualKey.md",
+				"source": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Sap/SendSapVirtualKey.cs"
+			},
+			"rag": {
+				"description": "SendSapVirtualKey sends a SAP virtual key, such as Enter or Back, to a SAP GUI window. It checks the driver and the key before sending, accepts a key number built at run time, and targets a named window or the current one, so SAP navigation steps stay reliable.",
+				"qa": [
+					{
+						"question": "What does SendSapVirtualKey do?",
+						"answer": "It sends one SAP virtual key, such as 0 for Enter or 3 for Back, to a SAP GUI window."
+					},
+					{
+						"question": "Which parameters does SendSapVirtualKey support?",
+						"answer": "Key is the only parameter: the SAP virtual key number to send. It is mandatory."
+					},
+					{
+						"question": "How does SendSapVirtualKey fit into a G4 flow?",
+						"answer": "It is an Action task that uses ActionRuleModel and runs in a SAP driver session. Documentation: https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SendSapVirtualKey.md Source: https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Sap/SendSapVirtualKey.cs"
+					},
+					{
+						"question": "How do I choose the window that receives the key?",
+						"answer": "Set OnElement to the window, or to any control inside it; leave OnElement empty to use the current window."
+					},
+					{
+						"question": "How is a SendSapVirtualKey rule defined?",
+						"answer": "Use pluginName SendSapVirtualKey with an argument such as {{$ --Key:0}} and an optional OnElement locator."
+					},
+					{
+						"question": "What is the SendSapVirtualKey manifest version and author?",
+						"answer": "The manifest version is 4 and the author is Roei Sabag."
+					},
+					{
+						"question": "How does the SendSapVirtualKey manifest summarize the plugin?",
+						"answer": "It sends a SAP virtual key to the window that owns the located element, or to the current window."
+					},
+					{
+						"question": "What happens when SendSapVirtualKey cannot send the key?",
+						"answer": "It reports an error and sends nothing when the driver is not the SAP driver, the Key is not a whole number, or the located element belongs to no SAP window."
+					}
+				]
+			},
+			"sequentialWorkflow": {
+				"$type": "Action",
+				"componentType": "task",
+				"iconProvider": {
+					"name": "keyboard",
+					"svg": null
+				},
+				"label": "Send SAP Virtual Key",
+				"model": "ActionRuleModel"
+			}
+		}
+	},
+	"description": [
+		"### Purpose",
+		"",
+		"Sends one SAP virtual key to a SAP GUI window through SAP GUI Scripting.",
+		"A virtual key is the number SAP GUI gives to a key or function, such as `0` for Enter and `3` for Back.",
+		"It lets a flow confirm a screen, go back, or trigger a function key the way a SAP user does.",
+		"",
+		"### Key Features and Functionality",
+		"",
+		"| Feature | Description |",
+		"| --- | --- |",
+		"| Key by Number | Sends the SAP virtual key named by the `Key` number, such as `0` for Enter or `3` for Back. |",
+		"| Window Targeting | Sends the key to the window that owns the element located by `OnElement`. |",
+		"| Current Window | Sends the key to the current window when `OnElement` is empty. |",
+		"| Reported Failures | Reports an error and sends nothing when the driver, the key, or the window is not valid. |",
+		"",
+		"### Usages in RPA",
+		"",
+		"| Use Case | Description |",
+		"| --- | --- |",
+		"| Confirm a Screen | Sends Enter after the fields of a SAP transaction are filled. |",
+		"| Navigate Back | Sends Back to leave a SAP screen and return to the previous one. |",
+		"| Answer a Popup | Sends a key to a popup window by locating the popup or a control inside it. |",
+		"",
+		"### Usages in Automation Testing",
+		"",
+		"| Use Case | Description |",
+		"| --- | --- |",
+		"| Keyboard Navigation | Verifies that a SAP screen reacts to Enter, Back, and other virtual keys. |",
+		"| Popup Handling | Verifies that a key sent to a popup window closes or confirms that popup. |",
+		"",
+		"### Requirements",
+		"",
+		"A SAP driver session is required; with any other driver the action reports an error and sends nothing.",
+		"The SAP driver accepts virtual key numbers from 0 to 99."
+	],
+	"examples": [
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"The located element belongs to no SAP window",
+						"The session does not use the SAP driver",
+						"The window is not found before the search timeout"
+					],
+					"expected_result": "The Enter key is sent to the SAP main window and the current screen is confirmed.",
+					"notes": "The window name is read from the SAP identifier of the located element, so a control inside a window targets that window. A window that is no longer open fails the step.",
+					"use_case": "send_enter_to_located_window",
+					"version": "4"
+				},
+				"labels": [
+					"KeyboardInput",
+					"Navigation",
+					"Sap",
+					"VirtualKey",
+					"WindowTargeting"
+				]
+			},
+			"description": [
+				"### Send Enter to a located SAP window",
+				"",
+				"The rule locates the SAP main window with the `Xpath` locator and sends virtual key `0`, which is Enter.",
+				"The `{{$ --Key:0}}` parameter syntax binds the `Key` parameter at run time.",
+				"The key goes to the window `wnd[0]`, the window that owns the located element."
+			],
+			"rule": {
+				"$type": "Action",
+				"argument": "{{$ --Key:0}}",
+				"locator": "Xpath",
+				"onElement": "//GuiMainWindow[@id='/app/con[0]/ses[0]/wnd[0]']",
+				"pluginName": "SendSapVirtualKey"
+			}
+		},
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"The Key value is not a whole number",
+						"The session does not use the SAP driver"
+					],
+					"expected_result": "The Back key is sent to the current SAP window and the previous screen is shown.",
+					"notes": "Without OnElement the SAP driver chooses the current window. An element inherited from a loop does not change the target.",
+					"use_case": "send_back_to_current_window",
+					"version": "4"
+				},
+				"labels": [
+					"CurrentWindow",
+					"KeyboardInput",
+					"Navigation",
+					"Sap",
+					"VirtualKey"
+				]
+			},
+			"description": [
+				"### Send Back to the current SAP window",
+				"",
+				"The rule sends virtual key `3`, which is Back, without an `OnElement` value.",
+				"The `{{$ --Key:3}}` parameter syntax binds the `Key` parameter at run time.",
+				"The key goes to the current window of the SAP session."
+			],
+			"rule": {
+				"$type": "Action",
+				"argument": "{{$ --Key:3}}",
+				"pluginName": "SendSapVirtualKey"
+			}
+		}
+	],
+	"key": "SendSapVirtualKey",
+	"namespace": "G4.Plugins.Ui",
+	"parameters": [
+		{
+			"description": [
+				"Sets the SAP virtual key number to send, such as `0` for Enter or `3` for Back.",
+				"The value must be a whole number; any other value reports an error and no key is sent.",
+				"The SAP driver accepts numbers from 0 to 99."
+			],
+			"mandatory": true,
+			"name": "Key",
+			"type": "Number"
+		}
+	],
+	"platforms": [
+		"SapNative"
+	],
+	"pluginType": "Action",
+	"properties": [
+		{
+			"description": [
+				"Carries the parameter expression that passes the key to the plugin.",
+				"Use the `{{$ --Key:0}}` format; the expression is parsed into a parameters dictionary before the plugin runs."
+			],
+			"mandatory": true,
+			"name": "Argument",
+			"type": "String|Expression"
+		},
+		{
+			"default": "Xpath",
+			"description": [
+				"Sets the strategy used to find the SAP element named in `OnElement`.",
+				"`Xpath` is the default and matches the locators a SAP recording writes."
+			],
+			"mandatory": false,
+			"name": "Locator",
+			"type": "String"
+		},
+		{
+			"description": [
+				"Names the SAP window that receives the key, or any control inside that window.",
+				"Leave it empty to send the key to the current window of the SAP session."
+			],
+			"mandatory": false,
+			"name": "OnElement",
+			"type": "String"
+		}
+	],
+	"protocol": {
+		"apiDocumentation": "None",
+		"w3c": "None"
+	},
+	"summary": [
+		"Sends a SAP virtual key, such as Enter or Back, to a SAP GUI window.",
+		"Targets the window that owns the located element, or the current window when no element is given.",
+		"Replays SAP key presses reliably, so a transaction moves forward without simulated keyboard input."
+	],
+	"version": "4"
+}
