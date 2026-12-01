@@ -65,6 +65,9 @@
 					"svg": null
 				},
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Export Google Calendar"
 			}
 		}
 	},

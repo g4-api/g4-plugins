@@ -22,6 +22,9 @@
 				},
 				"model": "ContentRuleModel",
 				"switchable": true
+			},
+			"mcp": {
+				"title": "HTML Content"
 			}
 		}
 	},

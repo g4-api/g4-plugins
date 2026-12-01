@@ -1,0 +1,366 @@
+{
+	"author": {
+		"link": "https://www.linkedin.com/in/roei-sabag-247aa18/",
+		"name": "Roei Sabag"
+	},
+	"categories": [
+		"Sap"
+	],
+	"context": {
+		"integration": {
+			"github": {
+				"document": "https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/InvokeSapMethod.md",
+				"source": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Sap/InvokeSapMethod.cs"
+			},
+			"mcp": {
+				"title": "Invoke SAP Method"
+			},
+			"rag": {
+				"description": "InvokeSapMethod calls a SAP GUI Scripting method on a SAP control, such as setting the current cell of a grid. It checks the driver, the element, and the JSON arguments before the call, accepts arguments built at run time or encoded as Base64, and keeps each value's type, so a control action runs the same way on every run.",
+				"qa": [
+					{
+						"question": "What does InvokeSapMethod call on a SAP control?",
+						"answer": "It calls one SAP GUI Scripting method, such as setCurrentCell, on the SAP control located by OnElement."
+					},
+					{
+						"question": "How are method arguments passed to InvokeSapMethod?",
+						"answer": "Arguments holds them as a JSON array in call order, and each item keeps its JSON type."
+					},
+					{
+						"question": "Where does InvokeSapMethod run in a G4 flow?",
+						"answer": "It runs as an Action task of a flow in a SAP driver session. Documentation: https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/InvokeSapMethod.md Source: https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Sap/InvokeSapMethod.cs"
+					},
+					{
+						"question": "When is the Base64 switch needed for InvokeSapMethod?",
+						"answer": "Use it when the JSON array holds a space followed by two dashes, so the array reaches the plugin as one value."
+					},
+					{
+						"question": "How is an InvokeSapMethod rule defined?",
+						"answer": "Use pluginName InvokeSapMethod, an OnElement locator, and an argument such as {{$ --Method:setCurrentCell --Arguments:[1,\"MATNR\"]}}."
+					},
+					{
+						"question": "What is the manifest version of InvokeSapMethod?",
+						"answer": "The manifest version is 4."
+					},
+					{
+						"question": "Who is the author of InvokeSapMethod?",
+						"answer": "The author is Roei Sabag."
+					},
+					{
+						"question": "Which SAP controls does the InvokeSapMethod description cover?",
+						"answer": "It covers grids, toolbars, context menus, and trees."
+					},
+					{
+						"question": "What happens when the Arguments value of InvokeSapMethod is not a JSON array?",
+						"answer": "The step reports a format error and the method is not called."
+					},
+					{
+						"question": "What is the MCP tool title of InvokeSapMethod?",
+						"answer": "The MCP tool title is Invoke SAP Method."
+					}
+				]
+			},
+			"sequentialWorkflow": {
+				"$type": "Action",
+				"componentType": "task",
+				"iconProvider": {
+					"name": "play",
+					"svg": null
+				},
+				"label": "Invoke SAP Method",
+				"model": "ActionRuleModel"
+			}
+		}
+	},
+	"description": [
+		"### Purpose",
+		"",
+		"Calls one SAP GUI Scripting method on a SAP control, such as setting the current cell of a grid or pressing a toolbar button.",
+		"The arguments are written as a JSON array, so each value keeps its type on the way to SAP GUI.",
+		"A flow uses it for SAP control actions that a plain click or typed text cannot perform.",
+		"",
+		"### Key Features and Functionality",
+		"",
+		"| Feature | Description |",
+		"| --- | --- |",
+		"| Method Call | Calls the method named by `Method` on the control located by `OnElement`. |",
+		"| Typed Arguments | Passes the `Arguments` JSON array in call order; text stays text, whole numbers stay whole numbers, and `true` or `false` stay Booleans. |",
+		"| No Arguments | Calls the method without arguments when `Arguments` is left out. |",
+		"| Base64 Arguments | Decodes `Arguments` from Base64 when the `Base64` switch is present, then resolves the macros of the decoded text. |",
+		"| Input Checks | Reports an error and calls nothing when the driver, the element, or the arguments are not valid. |",
+		"",
+		"### Usages in RPA",
+		"",
+		"| Use Case | Description |",
+		"| --- | --- |",
+		"| Grid Selection | Sets the current cell of a SAP grid, or clears its selection, before a row is read or changed. |",
+		"| Toolbar Actions | Presses a button on the toolbar of a SAP grid by its identifier. |",
+		"| Context Menu Items | Picks an item of a SAP context menu by its text. |",
+		"| Tree Navigation | Expands or selects a node of a SAP tree by its key. |",
+		"",
+		"### Usages in Automation Testing",
+		"",
+		"| Use Case | Description |",
+		"| --- | --- |",
+		"| Control Behavior | Verifies that a SAP grid, tree, or toolbar reacts to a scripted method call. |",
+		"| Test Setup | Puts a SAP grid, tree, or toolbar into the state a later assertion checks. |",
+		"",
+		"### Requirements and Limitations",
+		"",
+		"A SAP driver session is required.",
+		"The SAP driver permits methods for a grid, a tree, a toolbar, a picture, a text editor, and a table; a method outside its list fails the step with the driver's own error.",
+		"The value a method returns is not kept, so a method that only reads data has no effect in a flow."
+	],
+	"examples": [
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"Arguments is not a JSON array",
+						"The column name does not exist in the grid",
+						"The row index is written with a fraction"
+					],
+					"expected_result": "The grid makes row 1 of the MATNR column its current cell.",
+					"notes": "The method receives the array items in order, each with its JSON type. A number written without a fraction arrives as a whole number, which SAP GUI needs for a row index.",
+					"use_case": "call_method_with_typed_arguments",
+					"version": "4"
+				},
+				"labels": [
+					"CellSelection",
+					"MethodCall",
+					"Sap",
+					"TypedArguments"
+				]
+			},
+			"description": [
+				"### Call a method with typed arguments",
+				"",
+				"The rule locates a SAP grid with the `Xpath` locator and calls `setCurrentCell` on it.",
+				"The `{{$ --Method:... --Arguments:...}}` parameter syntax binds the method name and the JSON array `[1,\"MATNR\"]`.",
+				"The rule passes the row `1` as a whole number and the column `MATNR` as text."
+			],
+			"rule": {
+				"$type": "Action",
+				"argument": "{{$ --Method:setCurrentCell --Arguments:[1,\"MATNR\"]}}",
+				"locator": "Xpath",
+				"onElement": "//GuiShell[@id='/app/con[0]/ses[0]/wnd[0]/usr/cntlGRID/shellcont/shell']",
+				"pluginName": "InvokeSapMethod"
+			}
+		},
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"The grid has no selection to clear",
+						"The method needs arguments that the rule does not give"
+					],
+					"expected_result": "The grid clears its row, column, and cell selection.",
+					"notes": "A rule without Arguments calls the method with an empty argument list. SAP GUI rejects the call when the method expects values.",
+					"use_case": "call_method_without_arguments",
+					"version": "4"
+				},
+				"labels": [
+					"MethodCall",
+					"NoArguments",
+					"Sap",
+					"SelectionReset"
+				]
+			},
+			"description": [
+				"### Call a method without arguments",
+				"",
+				"The rule locates a SAP grid with the `Xpath` locator and calls `clearSelection` on it.",
+				"The `{{$ --Method:clearSelection}}` parameter syntax binds only the method name."
+			],
+			"rule": {
+				"$type": "Action",
+				"argument": "{{$ --Method:clearSelection}}",
+				"locator": "Xpath",
+				"onElement": "//GuiShell[@id='/app/con[0]/ses[0]/wnd[0]/usr/cntlGRID/shellcont/shell']",
+				"pluginName": "InvokeSapMethod"
+			}
+		},
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"The button identifier does not exist on the toolbar",
+						"The method is not permitted for the type of control"
+					],
+					"expected_result": "The grid runs the action of its toolbar button &MB_FILTER.",
+					"notes": "A single argument is still written as a JSON array with one item. The button identifier is the technical name SAP GUI gives the button, not its tooltip.",
+					"use_case": "press_toolbar_button",
+					"version": "4"
+				},
+				"labels": [
+					"MethodCall",
+					"Sap",
+					"TextArgument",
+					"ToolbarAction"
+				]
+			},
+			"description": [
+				"### Press a toolbar button",
+				"",
+				"The rule locates a SAP grid with the `Xpath` locator and calls `pressToolbarButton` on it.",
+				"The `{{$ --Method:... --Arguments:...}}` parameter syntax binds the method name and the JSON array `[\"&MB_FILTER\"]`.",
+				"The rule passes the button identifier `&MB_FILTER` as text."
+			],
+			"rule": {
+				"$type": "Action",
+				"argument": "{{$ --Method:pressToolbarButton --Arguments:[\"&MB_FILTER\"]}}",
+				"locator": "Xpath",
+				"onElement": "//GuiShell[@id='/app/con[0]/ses[0]/wnd[0]/usr/cntlGRID/shellcont/shell']",
+				"pluginName": "InvokeSapMethod"
+			}
+		},
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"Arguments is not valid Base64",
+						"The decoded text is not a JSON array",
+						"The menu text matches no item"
+					],
+					"expected_result": "The grid selects the context menu item with the text Print --Preview.",
+					"notes": "Base64 keeps a space followed by two dashes inside one value. Macros in the decoded text are resolved after decoding.",
+					"use_case": "call_method_with_base64_arguments",
+					"version": "4"
+				},
+				"labels": [
+					"Base64",
+					"MenuSelection",
+					"MethodCall",
+					"Sap"
+				]
+			},
+			"description": [
+				"### Call a method with Base64 arguments",
+				"",
+				"The rule calls `selectContextMenuItemByText` on a SAP grid and passes the JSON array `[\"Print --Preview\"]` as Base64.",
+				"The `{{$ --Method:... --Arguments:... --Base64}}` parameter syntax binds the method name, the encoded array, and the switch.",
+				"The plugin decodes the array before the call."
+			],
+			"rule": {
+				"$type": "Action",
+				"argument": "{{$ --Method:selectContextMenuItemByText --Arguments:WyJQcmludCAtLVByZXZpZXciXQ== --Base64}}",
+				"locator": "Xpath",
+				"onElement": "//GuiShell[@id='/app/con[0]/ses[0]/wnd[0]/usr/cntlGRID/shellcont/shell']",
+				"pluginName": "InvokeSapMethod"
+			}
+		},
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"The node key does not exist in the tree",
+						"The node key is written without double quotes"
+					],
+					"expected_result": "The tree expands the node with the key 0001 and shows its child nodes.",
+					"notes": "A node key is text, so it stays in double quotes even when it holds only digits. Without the quotes [0001] is not valid JSON, so the step reports an error and calls nothing.",
+					"use_case": "expand_tree_node",
+					"version": "4"
+				},
+				"labels": [
+					"MethodCall",
+					"Sap",
+					"TextArgument",
+					"TreeNavigation"
+				]
+			},
+			"description": [
+				"### Expand a tree node",
+				"",
+				"The rule locates a SAP tree with the `Xpath` locator and calls `expandNode` on it.",
+				"The `{{$ --Method:... --Arguments:...}}` parameter syntax binds the method name and the JSON array `[\"0001\"]`.",
+				"The rule passes the node key `0001` as text."
+			],
+			"rule": {
+				"$type": "Action",
+				"argument": "{{$ --Method:expandNode --Arguments:[\"0001\"]}}",
+				"locator": "Xpath",
+				"onElement": "//GuiShell[@id='/app/con[0]/ses[0]/wnd[0]/usr/cntlTREE/shellcont/shell']",
+				"pluginName": "InvokeSapMethod"
+			}
+		}
+	],
+	"key": "InvokeSapMethod",
+	"namespace": "G4.Plugins.Ui",
+	"parameters": [
+		{
+			"description": [
+				"Lists the values passed to the method as a JSON array, in call order, such as `[1,\"MATNR\"]`.",
+				"Each value keeps its JSON type, so a row index arrives as a whole number and a column name as text, which is what SAP GUI expects.",
+				"Leave it out to call a method that takes no values.",
+				"A value that is not a JSON array of text, number, `true`, `false`, or `null` items reports an error and nothing is called."
+			],
+			"mandatory": false,
+			"name": "Arguments",
+			"type": "String|Json"
+		},
+		{
+			"description": [
+				"Tells the plugin that `Arguments` holds the JSON array encoded as Base64 (UTF-8).",
+				"Use it when a method argument, such as a menu text, holds a space followed by two dashes, which is otherwise read as the start of another parameter.",
+				"The plugin decodes the array and then resolves the macros of the decoded text.",
+				"Text that is not valid Base64 reports an error and nothing is called."
+			],
+			"mandatory": false,
+			"name": "Base64",
+			"type": "Switch"
+		},
+		{
+			"description": [
+				"Names the SAP GUI Scripting method to call, such as `setCurrentCell` or `pressToolbarButton`.",
+				"The name decides which action the SAP control performs, so it must be a method the SAP driver permits for that control; letter case does not matter."
+			],
+			"mandatory": true,
+			"name": "Method",
+			"type": "String"
+		}
+	],
+	"platforms": [
+		"SapNative"
+	],
+	"pluginType": "Action",
+	"properties": [
+		{
+			"description": [
+				"Carries the method name and its arguments as one parameter expression, such as `{{$ --Method:clearSelection}}`.",
+				"The plugin reads the method from it, so a rule without it has nothing to call."
+			],
+			"mandatory": true,
+			"name": "Argument",
+			"type": "String|Expression"
+		},
+		{
+			"default": "Xpath",
+			"description": [
+				"Sets how the SAP control named in `OnElement` is found.",
+				"`Xpath` is the default, which fits a control addressed by its SAP identifier, as in `//GuiShell[@id='...']`."
+			],
+			"mandatory": false,
+			"name": "Locator",
+			"type": "String"
+		},
+		{
+			"description": [
+				"Names the SAP control the method is called on, such as a grid, a tree, or a toolbar.",
+				"The value is required, because the method runs on exactly this control and on no other."
+			],
+			"mandatory": true,
+			"name": "OnElement",
+			"type": "String"
+		}
+	],
+	"protocol": {
+		"apiDocumentation": "None",
+		"w3c": "POST /session/{session id}/sap/element/{element id}/call"
+	},
+	"summary": [
+		"Calls a SAP GUI Scripting method on a SAP control, such as setting the current cell of a grid or pressing a toolbar button.",
+		"Passes the arguments as a JSON array and keeps each value's type, so text, numbers, and Booleans reach SAP unchanged.",
+		"Performs SAP control actions that a plain click or typed text cannot reach."
+	],
+	"version": "4"
+}

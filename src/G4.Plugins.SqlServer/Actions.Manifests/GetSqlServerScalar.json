@@ -94,6 +94,9 @@
 				},
 				"label": "Get SQL Server Scalar",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Get SQL Server Scalar"
 			}
 		}
 	},

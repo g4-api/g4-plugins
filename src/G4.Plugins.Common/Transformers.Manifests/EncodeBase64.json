@@ -17,6 +17,9 @@
 				},
 				"label": "Encode Base64",
 				"model": "TransformerRuleModel"
+			},
+			"mcp": {
+				"title": "Encode Base64"
 			}
 		}
 	},

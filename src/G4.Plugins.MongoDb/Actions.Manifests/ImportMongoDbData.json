@@ -90,6 +90,9 @@
 				},
 				"label": "Import MongoDB Data",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Import MongoDB Data"
 			}
 		}
 	},

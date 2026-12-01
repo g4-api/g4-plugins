@@ -94,6 +94,9 @@
 				},
 				"label": "Export MongoDB Query",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Export MongoDB Query"
 			}
 		}
 	},

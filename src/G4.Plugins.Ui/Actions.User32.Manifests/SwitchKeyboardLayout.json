@@ -42,6 +42,9 @@
 				},
 				"label": "Switch Keyboard Layout",
 				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Switch Keyboard Layout"
 			}
 		}
 	},

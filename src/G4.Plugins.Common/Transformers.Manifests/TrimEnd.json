@@ -16,6 +16,9 @@
 					"svg": null
 				},
 				"model": "TransformerRuleModel"
+			},
+			"mcp": {
+				"title": "Trim End"
 			}
 		}
 	},
