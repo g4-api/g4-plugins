@@ -20,7 +20,8 @@ namespace G4.Plugins.Ui.Actions.Sap
         // as replacement characters.
         private static readonly UTF8Encoding StrictEncoding = new(
             encoderShouldEmitUTF8Identifier: false,
-            throwOnInvalidBytes: true);
+            throwOnInvalidBytes: true
+        );
 
         protected override PluginResponseModel OnSend(PluginDataModel pluginData)
         {
@@ -33,7 +34,12 @@ namespace G4.Plugins.Ui.Actions.Sap
             {
                 var message = $"The {nameof(InvokeSapMethod)} plugin requires the SAP driver (SapDriver), " +
                     $"but the session uses '{WebDriver?.GetType().Name ?? "no driver"}'.";
-                return NewFailureResponse(plugin: this, rule, exception: new NotSupportedException(message));
+
+                return NewFailureResponse(
+                    plugin: this,
+                    rule,
+                    exception: new NotSupportedException(message)
+                );
             }
 
             // Read the SAP GUI Scripting method name; the manifest makes it mandatory, so it is never empty here.
@@ -46,14 +52,16 @@ namespace G4.Plugins.Ui.Actions.Sap
             {
                 arguments = ConvertToArguments(json: ResolveArgumentsJson(plugin: this, pluginData));
             }
-            catch (Exception exception)
+            catch (Exception e)
             {
-                // Report Base64 that does not decode and JSON that is not an array of plain values.
-                var detail = exception.GetBaseException().Message;
+                // Include the root cause in the argument format error and preserve the original exception.
+                var detail = e.GetBaseException().Message;
                 var message = $"The {nameof(InvokeSapMethod)} plugin cannot read the Arguments parameter " +
                     $"as a JSON array of text, number, true, false or null values: {detail}";
-                var failure = new FormatException(message, innerException: exception);
-                return NewFailureResponse(plugin: this, rule, exception: failure);
+                var exception = new FormatException(message, innerException: e);
+
+                // Return the format error as a plugin failure response for this rule.
+                return NewFailureResponse(plugin: this, rule, exception);
             }
 
             // Locate the SAP control the rule names; a lookup that finds nothing fails with the driver's own
@@ -65,7 +73,12 @@ namespace G4.Plugins.Ui.Actions.Sap
             {
                 var message = $"The {nameof(InvokeSapMethod)} plugin requires the SAP control in OnElement, " +
                     "but the rule resolved no element.";
-                return NewFailureResponse(plugin: this, rule, exception: new NoSuchElementException(message));
+                
+                return NewFailureResponse(
+                    plugin: this,
+                    rule,
+                    exception: new NoSuchElementException(message)
+                );
             }
 
             // Report an element that is not a SAP control and call nothing, because only the SAP driver's elements
@@ -74,7 +87,12 @@ namespace G4.Plugins.Ui.Actions.Sap
             {
                 var message = $"The {nameof(InvokeSapMethod)} plugin requires a SAP driver (SapDriver) element, " +
                     $"but the element is '{element.GetType().Name}'.";
-                return NewFailureResponse(plugin: this, rule, exception: new NotSupportedException(message));
+                
+                return NewFailureResponse(
+                    plugin: this,
+                    rule,
+                    exception: new NotSupportedException(message)
+                );
             }
 
             // Call the method with the arguments in call order; a method the driver does not allow, or a control
@@ -108,58 +126,12 @@ namespace G4.Plugins.Ui.Actions.Sap
             // Convert every item in order, so each argument keeps its position and its JSON type.
             var arguments = new List<object>();
 
-            foreach (var item in document.RootElement.EnumerateArray())
+            foreach (var jsonElement in document.RootElement.EnumerateArray())
             {
-                arguments.Add(ConvertToValue(item));
+                arguments.Add(jsonElement.ConvertToValue());
             }
 
             return [.. arguments];
-        }
-
-        // Converts one JSON value into the .NET value SAP GUI Scripting receives, keeping the JSON type: text stays
-        // a string, a number without a fraction stays a whole number (Int32, or Int64 when it does not fit), any
-        // other number becomes a Double, true and false stay Booleans, and null stays null. An array or an object
-        // throws, because SAP GUI Scripting takes plain values only. The helper has no side effects.
-        private static object ConvertToValue(JsonElement item)
-        {
-            // Keep text as text, so the text "0" never turns into the number 0.
-            if (item.ValueKind == JsonValueKind.String)
-            {
-                return item.GetString();
-            }
-
-            // Keep a whole number as a whole number, because SAP GUI rejects a floating-point row index or position.
-            if (item.ValueKind == JsonValueKind.Number && item.TryGetInt32(out var number))
-            {
-                return number;
-            }
-
-            if (item.ValueKind == JsonValueKind.Number && item.TryGetInt64(out var longNumber))
-            {
-                return longNumber;
-            }
-
-            // Pass a number with a fraction or an exponent as a floating-point number.
-            if (item.ValueKind == JsonValueKind.Number)
-            {
-                return item.GetDouble();
-            }
-
-            // Keep Booleans as Booleans.
-            if (item.ValueKind is JsonValueKind.True or JsonValueKind.False)
-            {
-                return item.GetBoolean();
-            }
-
-            // Keep an explicit null, which SAP GUI Scripting reads as an empty value.
-            if (item.ValueKind == JsonValueKind.Null)
-            {
-                return null;
-            }
-
-            // Reject arrays and objects, which SAP GUI Scripting cannot take as one argument.
-            var message = $"A JSON {item.ValueKind} is not a text, number, true, false or null value.";
-            throw new FormatException(message);
         }
 
         // Reports a failure the plugin detected before it called the SAP control. The exception is added to the
