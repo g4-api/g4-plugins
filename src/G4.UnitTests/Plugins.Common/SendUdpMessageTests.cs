@@ -78,13 +78,22 @@ namespace G4.UnitTests.Plugins.Common
                 var response = SendRule(plugin, argument);
 
                 // Assert: the datagram from the other address counts as the reply, with its real sender.
-                Assert.AreEqual(expected: "other-address", actual: $"{response.Entity["Response"]}");
-                Assert.AreEqual(expected: "127.0.0.2", actual: $"{response.Entity["RemoteAddress"]}");
+                Assert.AreEqual(
+                    expected: "other-address",
+                    actual: $"{response.Entity["Response"]}"
+                );
+                Assert.AreEqual(
+                    expected: "127.0.0.2",
+                    actual: $"{response.Entity["RemoteAddress"]}"
+                );
             }
             finally
             {
                 // Close the listener so its port is free for the next test.
-                SendRule(plugin: NewSharedPlugin<StopUdpListener>(source: plugin), argument: "{{$ --Name:Loose}}");
+                SendRule(
+                    plugin: NewSharedPlugin<StopUdpListener>(source: plugin),
+                    argument: "{{$ --Name:Loose}}"
+                );
             }
         }
 
@@ -111,7 +120,10 @@ namespace G4.UnitTests.Plugins.Common
             finally
             {
                 // Close the listener so its port is free for the next test.
-                SendRule(plugin: NewSharedPlugin<StopUdpListener>(source: plugin), argument: "{{$ --Name:Everyone}}");
+                SendRule(
+                    plugin: NewSharedPlugin<StopUdpListener>(source: plugin),
+                    argument: "{{$ --Name:Everyone}}"
+                );
             }
         }
 
@@ -127,7 +139,10 @@ namespace G4.UnitTests.Plugins.Common
             SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument);
 
             // Assert: the accented letter travels as the single byte E9 of windows-1252.
-            Assert.AreEqual(expected: "636166E9", actual: Convert.ToHexString(ReadFirstRequest(server).Data));
+            Assert.AreEqual(
+                expected: "636166E9",
+                actual: Convert.ToHexString(PeekRequest(server).Data)
+            );
         }
 
         [TestMethod(DisplayName = "Verify that SendUdpMessage encodes a text message with the encoding named by " +
@@ -153,8 +168,11 @@ namespace G4.UnitTests.Plugins.Common
 
             // Assert: the bytes on the wire are the text in the expected encoding.
             var expected = Encoding.GetEncoding(expectedEncodingName).GetBytes("café");
-            var actual = ReadFirstRequest(server).Data;
-            Assert.AreEqual(expected: Convert.ToHexString(expected), actual: Convert.ToHexString(actual));
+            var actual = PeekRequest(server).Data;
+            Assert.AreEqual(
+                expected: Convert.ToHexString(expected),
+                actual: Convert.ToHexString(actual)
+            );
         }
 
         [TestMethod(DisplayName = "Verify that SendUdpMessage sends the bytes of the file named by MessageFile " +
@@ -176,7 +194,7 @@ namespace G4.UnitTests.Plugins.Common
                 var response = SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument);
 
                 // Assert: the exact bytes arrived, and the step reports their count.
-                Assert.AreSequenceEqual(expected: content, actual: ReadFirstRequest(server).Data);
+                Assert.AreSequenceEqual(expected: content, actual: PeekRequest(server).Data);
                 Assert.AreEqual(expected: "5", actual: $"{response.Entity["BytesSent"]}");
             }
             finally
@@ -206,7 +224,10 @@ namespace G4.UnitTests.Plugins.Common
             SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument);
 
             // Assert: the bytes on the wire are the ones the message describes.
-            Assert.AreEqual(expected: expectedHex, actual: Convert.ToHexString(ReadFirstRequest(server).Data));
+            Assert.AreEqual(
+                expected: expectedHex,
+                actual: Convert.ToHexString(PeekRequest(server).Data)
+            );
         }
 
         [TestMethod(DisplayName = "Verify that SendUdpMessage fails on a malformed or missing argument, with a " +
@@ -232,7 +253,8 @@ namespace G4.UnitTests.Plugins.Common
 
             // Act: run the step with the malformed argument.
             var exception = Assert.Throws<InvalidOperationException>(
-                () => SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument));
+                () => SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument)
+            );
 
             // Assert: the failure names the argument, and no datagram was sent.
             Assert.Contains(substring: argumentName, value: exception.Message);
@@ -253,7 +275,8 @@ namespace G4.UnitTests.Plugins.Common
 
             // Act: run the step with the invalid port.
             var exception = Assert.Throws<InvalidOperationException>(
-                () => SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument));
+                () => SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument)
+            );
 
             // Assert: the failure names the Port argument.
             Assert.Contains(substring: "'Port'", value: exception.Message);
@@ -278,19 +301,31 @@ namespace G4.UnitTests.Plugins.Common
                 var argument = $"{{{{$ --Host:127.0.0.1 --Port:{server.Port} --Message:START --Listener:Device}}}}";
                 var sendResponse = SendRule(plugin, argument);
                 var receive = NewSharedPlugin<ReceiveUdpMessage>(source: plugin);
-                var receiveResponse = SendRule(plugin: receive, argument: "{{$ --Listener:Device --Timeout:5000}}");
+                var receiveResponse = SendRule(
+                    plugin: receive,
+                    argument: "{{$ --Listener:Device --Timeout:5000}}"
+                );
 
                 // Assert: the request left from the listener port, so the server replied to it.
-                Assert.AreEqual(expected: listenerPort, actual: ReadFirstRequest(server).RemoteEndPoint.Port);
+                Assert.AreEqual(
+                    expected: listenerPort,
+                    actual: PeekRequest(server).RemoteEndPoint.Port
+                );
 
                 // Assert: the send did not wait, and the reply was buffered for the receive step.
                 Assert.AreEqual(expected: "0", actual: $"{sendResponse.Entity["ResponseCount"]}");
-                Assert.AreEqual(expected: "ack:START", actual: $"{receiveResponse.Entity["Message"]}");
+                Assert.AreEqual(
+                    expected: "ack:START",
+                    actual: $"{receiveResponse.Entity["Message"]}"
+                );
             }
             finally
             {
                 // Close the listener so its port is free for the next test.
-                SendRule(plugin: NewSharedPlugin<StopUdpListener>(source: plugin), argument: "{{$ --Name:Device}}");
+                SendRule(
+                    plugin: NewSharedPlugin<StopUdpListener>(source: plugin),
+                    argument: "{{$ --Name:Device}}"
+                );
             }
         }
 
@@ -313,9 +348,15 @@ namespace G4.UnitTests.Plugins.Common
 
                 // Arrange: buffer an unrelated datagram, and prove it is buffered without taking it: asking for two
                 // matches times out with one, and a short read leaves the datagram in the buffer.
-                UdpTestServer.SendDatagram(port: listenerPort, data: Encoding.UTF8.GetBytes("older"));
+                UdpTestServer.SendDatagram(
+                    port: listenerPort,
+                    data: Encoding.UTF8.GetBytes("older")
+                );
                 var probe = "{{$ --Listener:Mixed --Pattern:^older$ --Count:2 --Timeout:1000}}";
-                var probeException = Assert.Throws<TimeoutException>(() => SendRule(plugin: receive, argument: probe));
+                var probeException = Assert.Throws<TimeoutException>(() => SendRule(
+                    plugin: receive,
+                    argument: probe
+                ));
                 Assert.Contains(substring: "1 of 2", value: probeException.Message);
 
                 // Act: send through the listener and wait for the reply.
@@ -327,13 +368,19 @@ namespace G4.UnitTests.Plugins.Common
                 Assert.AreEqual(expected: "reply", actual: $"{response.Entity["Response"]}");
 
                 // Assert: the earlier datagram is still buffered for a receive step.
-                var receiveResponse = SendRule(plugin: receive, argument: "{{$ --Listener:Mixed --Timeout:5000}}");
+                var receiveResponse = SendRule(
+                    plugin: receive,
+                    argument: "{{$ --Listener:Mixed --Timeout:5000}}"
+                );
                 Assert.AreEqual(expected: "older", actual: $"{receiveResponse.Entity["Message"]}");
             }
             finally
             {
                 // Close the listener so its port is free for the next test.
-                SendRule(plugin: NewSharedPlugin<StopUdpListener>(source: plugin), argument: "{{$ --Name:Mixed}}");
+                SendRule(
+                    plugin: NewSharedPlugin<StopUdpListener>(source: plugin),
+                    argument: "{{$ --Name:Mixed}}"
+                );
             }
         }
 
@@ -349,7 +396,10 @@ namespace G4.UnitTests.Plugins.Common
             SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument);
 
             // Assert: the server saw the datagram arrive from that port.
-            Assert.AreEqual(expected: localPort, actual: ReadFirstRequest(server).RemoteEndPoint.Port);
+            Assert.AreEqual(
+                expected: localPort,
+                actual: PeekRequest(server).RemoteEndPoint.Port
+            );
         }
 
         [TestMethod(DisplayName = "Verify that SendUdpMessage collects several replies up to MaxResponses and " +
@@ -376,11 +426,20 @@ namespace G4.UnitTests.Plugins.Common
             // Assert: the list holds every reply with its payload, length, and sender.
             using var document = JsonDocument.Parse($"{response.Entity["Responses"]}");
             var items = document.RootElement.EnumerateArray().ToArray();
-            var data = string.Join(separator: ',', values: items.Select(i => i.GetProperty("Data").GetString()));
+            var data = string.Join(
+                separator: ',',
+                values: items.Select(i => i.GetProperty("Data").GetString())
+            );
             Assert.AreEqual(expected: "device-1,device-2,device-3", actual: data);
             Assert.AreEqual(expected: 8, actual: items[0].GetProperty("Length").GetInt32());
-            Assert.AreEqual(expected: server.Port, actual: items[0].GetProperty("RemotePort").GetInt32());
-            Assert.AreEqual(expected: "127.0.0.1", actual: items[0].GetProperty("RemoteAddress").GetString());
+            Assert.AreEqual(
+                expected: server.Port,
+                actual: items[0].GetProperty("RemotePort").GetInt32()
+            );
+            Assert.AreEqual(
+                expected: "127.0.0.1",
+                actual: items[0].GetProperty("RemoteAddress").GetString()
+            );
         }
 
         [TestMethod(DisplayName = "Verify that the engine rejects a SendUdpMessage rule without the mandatory " +
@@ -399,7 +458,10 @@ namespace G4.UnitTests.Plugins.Common
 
             // Assert: the response reports the missing parameter and carries no outputs.
             const string exceptionType = "MissingMandatoryParameterException";
-            Assert.Contains(predicate: i => i.Type == exceptionType, collection: response.Exceptions);
+            Assert.Contains(
+                predicate: i => i.Type == exceptionType,
+                collection: response.Exceptions
+            );
             Assert.IsFalse(response.Entity.ContainsKey("BytesSent"));
         }
 
@@ -418,7 +480,10 @@ namespace G4.UnitTests.Plugins.Common
             // Assert: the entity carries no output, while the session still holds the byte count as Base64.
             var parameters = plugin.Invoker.Context.SessionParameters;
             Assert.IsFalse(response.Entity.ContainsKey("BytesSent"));
-            Assert.AreEqual(expected: "4", actual: $"{parameters["SendUdpMessage:BytesSent"]}".ConvertFromBase64());
+            Assert.AreEqual(
+                expected: "4",
+                actual: $"{parameters["SendUdpMessage:BytesSent"]}".ConvertFromBase64()
+            );
         }
 
         [TestMethod(DisplayName = "Verify that SendUdpMessage with WaitForResponse fails with a timeout when no " +
@@ -432,7 +497,8 @@ namespace G4.UnitTests.Plugins.Common
 
             // Act: send and wait on the silent server.
             var exception = Assert.Throws<TimeoutException>(
-                () => SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument));
+                () => SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument)
+            );
 
             // Assert: the message names the attempts, and the server saw one datagram per attempt.
             Assert.Contains(substring: "3 attempt(s)", value: exception.Message);
@@ -456,7 +522,8 @@ namespace G4.UnitTests.Plugins.Common
 
                 // Act: run the step with the oversized payload.
                 var exception = Assert.Throws<InvalidOperationException>(
-                    () => SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument));
+                    () => SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument)
+                );
 
                 // Assert: the failure reports the size, and no datagram reached the server.
                 Assert.Contains(substring: "65508 bytes", value: exception.Message);
@@ -489,7 +556,8 @@ namespace G4.UnitTests.Plugins.Common
             string onElement,
             string onAttribute,
             string regularExpression,
-            string expected)
+            string expected
+        )
         {
             // Arrange: a server that answers with the given reply, and a rule that refines it.
             using var server = new UdpTestServer(handler: (_, _) => [Encoding.UTF8.GetBytes(reply)]);
@@ -511,7 +579,10 @@ namespace G4.UnitTests.Plugins.Common
 
             // Assert: the list keeps the reply as it arrived.
             using var document = JsonDocument.Parse($"{response.Entity["Responses"]}");
-            Assert.AreEqual(expected: reply, actual: document.RootElement[0].GetProperty("Data").GetString());
+            Assert.AreEqual(
+                expected: reply,
+                actual: document.RootElement[0].GetProperty("Data").GetString()
+            );
         }
 
         [TestMethod(DisplayName = "Verify that SendUdpMessage with WaitForResponse takes only a reply from the " +
@@ -553,12 +624,18 @@ namespace G4.UnitTests.Plugins.Common
                 var receive = NewSharedPlugin<ReceiveUdpMessage>(source: plugin);
                 var stranger = "{{$ --Listener:Strict --RemoteHost:127.0.0.2 --Timeout:5000}}";
                 var strangerResponse = SendRule(plugin: receive, argument: stranger);
-                Assert.AreEqual(expected: "stranger", actual: $"{strangerResponse.Entity["Message"]}");
+                Assert.AreEqual(
+                    expected: "stranger",
+                    actual: $"{strangerResponse.Entity["Message"]}"
+                );
             }
             finally
             {
                 // Close the listener so its port is free for the next test.
-                SendRule(plugin: NewSharedPlugin<StopUdpListener>(source: plugin), argument: "{{$ --Name:Strict}}");
+                SendRule(
+                    plugin: NewSharedPlugin<StopUdpListener>(source: plugin),
+                    argument: "{{$ --Name:Strict}}"
+                );
             }
         }
 
@@ -609,9 +686,15 @@ namespace G4.UnitTests.Plugins.Common
             var sendArgument = $"{{{{$ --Host:127.0.0.1 --Port:{port} --Message:hello}}}}";
             var rules = new[]
             {
-                NewRule(pluginName: "StartUdpListener", argument: $"{{{{$ --Name:Loop --Port:{port}}}}}"),
+                NewRule(
+                    pluginName: "StartUdpListener",
+                    argument: $"{{{{$ --Name:Loop --Port:{port}}}}}"
+                ),
                 NewRule(pluginName: "SendUdpMessage", argument: sendArgument),
-                NewRule(pluginName: "ReceiveUdpMessage", argument: "{{$ --Listener:Loop --Timeout:5000}}"),
+                NewRule(
+                    pluginName: "ReceiveUdpMessage",
+                    argument: "{{$ --Listener:Loop --Timeout:5000}}"
+                ),
                 NewRule(pluginName: "StopUdpListener", argument: "{{$ --Name:Loop}}")
             };
 
@@ -624,10 +707,22 @@ namespace G4.UnitTests.Plugins.Common
 
             // Assert: the start published its port, the send its byte count, the receive the same text, and the
             // stop the closed listener.
-            var startPort = parameters.Get(key: "StartUdpListener:Port", defaultValue: string.Empty);
-            var bytesSent = parameters.Get(key: "SendUdpMessage:BytesSent", defaultValue: string.Empty);
-            var message = parameters.Get(key: "ReceiveUdpMessage:Message", defaultValue: string.Empty);
-            var stopped = parameters.Get(key: "StopUdpListener:Stopped", defaultValue: string.Empty);
+            var startPort = parameters.Get(
+                key: "StartUdpListener:Port",
+                defaultValue: string.Empty
+            );
+            var bytesSent = parameters.Get(
+                key: "SendUdpMessage:BytesSent",
+                defaultValue: string.Empty
+            );
+            var message = parameters.Get(
+                key: "ReceiveUdpMessage:Message",
+                defaultValue: string.Empty
+            );
+            var stopped = parameters.Get(
+                key: "StopUdpListener:Stopped",
+                defaultValue: string.Empty
+            );
             Assert.AreEqual(expected: $"{port}", actual: startPort.ConvertFromBase64());
             Assert.AreEqual(expected: "5", actual: bytesSent.ConvertFromBase64());
             Assert.AreEqual(expected: "hello", actual: message.ConvertFromBase64());
@@ -646,7 +741,10 @@ namespace G4.UnitTests.Plugins.Common
             var response = SendRule(plugin: NewPlugin<SendUdpMessage>(Automation), argument);
 
             // Assert: the text arrived as UTF-8, spaces included.
-            Assert.AreEqual(expected: "hello world", actual: Encoding.UTF8.GetString(ReadFirstRequest(server).Data));
+            Assert.AreEqual(
+                expected: "hello world",
+                actual: Encoding.UTF8.GetString(PeekRequest(server).Data)
+            );
 
             // Assert: the step did not wait, and reports the byte count and the resolved destination.
             Assert.AreEqual(expected: "11", actual: $"{response.Entity["BytesSent"]}");
@@ -690,10 +788,10 @@ namespace G4.UnitTests.Plugins.Common
                 var endPoint = new IPEndPoint(address: IPAddress.Parse("127.0.0.2"), port: 0);
                 new UdpClient(localEP: endPoint).Dispose();
             }
-            catch (SocketException exception)
+            catch (SocketException e)
             {
                 // Keep the reason; the assertion runs outside the catch block, where MSTest reports it reliably.
-                message = $"Warning: 127.0.0.2 cannot be bound on this machine. {exception.Message}";
+                message = $"Warning: 127.0.0.2 cannot be bound on this machine. {e.Message}";
             }
 
             // Warn without failing, because the address depends on the network setup of the machine.
@@ -716,10 +814,13 @@ namespace G4.UnitTests.Plugins.Common
 
         // Waits for the first request of a server and returns it, failing the test with a clear message when none
         // arrived in time.
-        private static (byte[] Data, IPEndPoint RemoteEndPoint) ReadFirstRequest(UdpTestServer server)
+        private static (byte[] Data, IPEndPoint RemoteEndPoint) PeekRequest(UdpTestServer server)
         {
             // Wait for the datagram to cross the loopback interface, then read it without removing it.
-            Assert.IsTrue(server.WaitForRequests(count: 1, timeout: ArrivalTimeout), "No datagram reached the server.");
+            Assert.IsTrue(
+                server.WaitForRequests(count: 1, timeout: ArrivalTimeout),
+                "No datagram reached the server."
+            );
             Assert.IsTrue(server.Requests.TryPeek(out var request), "The server queue was empty.");
 
             return request;
@@ -735,12 +836,15 @@ namespace G4.UnitTests.Plugins.Common
                 SendRule(plugin, argument);
                 var receive = NewSharedPlugin<ReceiveUdpMessage>(source: plugin);
 
-                return SendRule(plugin: receive, argument: "{{$ --Listener:Everyone --Timeout:3000}}");
+                return SendRule(
+                    plugin: receive,
+                    argument: "{{$ --Listener:Everyone --Timeout:3000}}"
+                );
             }
-            catch (Exception exception) when (exception is TimeoutException or SocketException)
+            catch (Exception e) when (e is TimeoutException or SocketException)
             {
                 // Warn without failing, because broadcast delivery depends on the network setup of the machine.
-                var message = $"Warning: broadcast traffic is not delivered on this machine. {exception.Message}";
+                var message = $"Warning: broadcast traffic is not delivered on this machine. {e.Message}";
                 Assert.Inconclusive(message);
 
                 return null;
@@ -752,8 +856,14 @@ namespace G4.UnitTests.Plugins.Common
         private static void SendFromStranger(int port, byte[] data)
         {
             // Bind the second loopback address, then send to the listener on the first one.
-            using var client = new UdpClient(localEP: new IPEndPoint(address: IPAddress.Parse("127.0.0.2"), port: 0));
-            client.Send(dgram: data, bytes: data.Length, endPoint: new IPEndPoint(address: IPAddress.Loopback, port));
+            using var client = new UdpClient(
+                localEP: new IPEndPoint(address: IPAddress.Parse("127.0.0.2"), port: 0)
+            );
+            client.Send(
+                dgram: data,
+                bytes: data.Length,
+                endPoint: new IPEndPoint(address: IPAddress.Loopback, port)
+            );
         }
     }
 }
