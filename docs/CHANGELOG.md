@@ -3,6 +3,13 @@
 All notable changes to G4 Plugins are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Changed
+
+- The test `SendUdpMessageListenerReplyOnlyTest` runs only locally (`LocalOnly`). Its 1,000 ms receive window was too
+  short on the hosted runner and failed the 2026.12.02.182 release once.
+
 ## 2026.12.02.182
 
 ### Fixed
