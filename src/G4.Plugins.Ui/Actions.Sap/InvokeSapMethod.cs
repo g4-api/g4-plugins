@@ -83,19 +83,13 @@ namespace G4.Plugins.Ui.Actions.Sap
                 );
             }
 
-            // Report an element that is not a SAP control and call nothing, because only the SAP driver's elements
-            // expose SAP GUI Scripting methods.
-            if (element is not ISapElement sapElement)
-            {
-                var message = $"The {nameof(InvokeSapMethod)} plugin requires a SAP driver (SapDriver) element, " +
-                    $"but the element is '{element.GetType().Name}'.";
-
-                return NewFailureResponse(
-                    plugin: this,
-                    rule,
-                    exception: new NotSupportedException(message)
-                );
-            }
+            // Address the control through its SAP members. The engine locates elements through the base WebDriver
+            // contract, which returns a plain element, so the element is wrapped by its reference. The driver check
+            // above guarantees a SAP session, and the wrap sends nothing to the driver.
+            var sapElement = element as ISapElement ?? new SapElement(
+                driver: WebDriver,
+                id: element.Id
+            );
 
             // Call the method with the arguments in call order; a method the driver does not allow, or a control
             // that is gone, fails with the driver's exception.

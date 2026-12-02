@@ -151,23 +151,23 @@ namespace G4.UnitTests.Plugins.Ui
             Assert.Contains(substring: nameof(SimulatorDriver), value: exception.Message);
         }
 
-        [TestMethod(DisplayName = "Verify that SetSapProperty reports an element that is not a SAP control and " +
-            "sets nothing.")]
-        public void SetSapPropertyNotSapElementTest()
+        [TestMethod(DisplayName = "Verify that SetSapProperty addresses a plain element of a SAP session through " +
+            "the SAP property command.")]
+        public void SetSapPropertyPlainElementTest()
         {
-            // Arrange: a SAP session that finds a plain element for the rule's locator.
+            // Arrange: a SAP session that finds a plain element, the way the engine finds elements on the real driver.
             var driver = NewDriver();
             var rule = NewRule(argument: "{{$ --Name:selectedRows --Value:\"0\"}}");
             rule.OnElement = PlainLocator;
 
-            // Act: run the plugin on the plain element.
-            var plugin = Invoke<SetSapProperty>(driver, rule).Plugin;
+            // Act: run the plugin on the plain element. The simulator knows no SAP commands, so the command the
+            // plugin sends surfaces by name.
+            var exception = Assert.Throws<NotSupportedException>(
+                () => Invoke<SetSapProperty>(driver, rule)
+            );
 
-            // Assert: the failure names the plugin and the required driver, and no property was set.
-            var exception = plugin.Exceptions.Single().Exception;
-            Assert.IsInstanceOfType<NotSupportedException>(exception);
-            Assert.Contains(substring: nameof(SetSapProperty), value: exception.Message);
-            Assert.Contains(substring: "SapDriver", value: exception.Message);
+            // Assert: the plugin sent the SAP property command for the plain element and left the other control alone.
+            Assert.Contains(substring: "SetSapElementProperty", value: exception.Message);
             Assert.IsEmpty(GetControl(driver).PropertyCalls);
         }
 
