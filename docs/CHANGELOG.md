@@ -3,6 +3,14 @@
 All notable changes to G4 Plugins are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Fixed
+
+- `InvokeSapMethod` and `SetSapProperty` work on the SAP driver. Both failed every rule with "requires a SAP driver
+  (SapDriver) element", because the engine finds elements through the base WebDriver contract, which returns a plain
+  element. The plugins now address that element through its SAP commands. Found in a live run on the SAP GUI simulator.
+
 ## 2026.12.01.181
 
 ### Added
