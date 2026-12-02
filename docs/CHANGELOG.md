@@ -3,6 +3,14 @@
 All notable changes to G4 Plugins are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Changed
+
+- `SendUdpMessageTests` follows the C# layout rules: long argument lists are wrapped one argument per line, caught
+  exceptions are named `e`, and the private helper `ReadFirstRequest` is renamed `PeekRequest`, since it reads the
+  first request without removing it. Test behavior is unchanged.
+
 ## 2026.12.02.183
 
 ### Changed
