@@ -189,23 +189,23 @@ namespace G4.UnitTests.Plugins.Ui
             Assert.Contains(substring: nameof(SimulatorDriver), value: exception.Message);
         }
 
-        [TestMethod(DisplayName = "Verify that InvokeSapMethod reports an element that is not a SAP control and " +
-            "calls nothing.")]
-        public void InvokeSapMethodNotSapElementTest()
+        [TestMethod(DisplayName = "Verify that InvokeSapMethod addresses a plain element of a SAP session through " +
+            "the SAP method command.")]
+        public void InvokeSapMethodPlainElementTest()
         {
-            // Arrange: a SAP session that finds a plain element for the rule's locator.
+            // Arrange: a SAP session that finds a plain element, the way the engine finds elements on the real driver.
             var driver = NewDriver();
             var rule = NewRule(argument: "{{$ --Method:clearSelection}}");
             rule.OnElement = PlainLocator;
 
-            // Act: run the plugin on the plain element.
-            var plugin = Invoke<InvokeSapMethod>(driver, rule).Plugin;
+            // Act: run the plugin on the plain element. The simulator knows no SAP commands, so the command the
+            // plugin sends surfaces by name.
+            var exception = Assert.Throws<NotSupportedException>(
+                () => Invoke<InvokeSapMethod>(driver, rule)
+            );
 
-            // Assert: the failure names the plugin and the required driver, and no method reached the control.
-            var exception = plugin.Exceptions.Single().Exception;
-            Assert.IsInstanceOfType<NotSupportedException>(exception);
-            Assert.Contains(substring: nameof(InvokeSapMethod), value: exception.Message);
-            Assert.Contains(substring: "SapDriver", value: exception.Message);
+            // Assert: the plugin sent the SAP method command for the plain element and left the other control alone.
+            Assert.Contains(substring: "InvokeSapElementMethod", value: exception.Message);
             Assert.IsEmpty(GetControl(driver).MethodCalls);
         }
 
