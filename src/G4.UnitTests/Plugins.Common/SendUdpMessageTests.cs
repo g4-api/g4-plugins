@@ -296,6 +296,7 @@ namespace G4.UnitTests.Plugins.Common
 
         [TestMethod(DisplayName = "Verify that SendUdpMessage ignores datagrams a listener buffered before the " +
             "send and takes only the reply to its own request.")]
+        [TestCategory("LocalOnly")]
         public void SendUdpMessageListenerReplyOnlyTest()
         {
             // Arrange: a server that answers requests, and a send plugin whose automation will hold a listener.
