@@ -3,6 +3,13 @@
 All notable changes to G4 Plugins are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Changed
+
+- The plugins use the engine packages 2026.12.3.114, which carry `G4.WebDriver` 2026.12.2.23 with the SAP WebDriver
+  client fixes. The tests use `G4.Api` 2026.12.2.81.
+
 ## 2026.12.02.184
 
 ### Changed
