@@ -97,6 +97,7 @@
   * [Set Window State (SetWindowState)](./Actions/SetWindowState.md)
   * [Start Jenkins Job (StartJenkinsJob)](./Actions/StartJenkinsJob.md)
   * [Start Udp Listener (StartUdpListener)](./Actions/StartUdpListener.md)
+  * [Stop Automation (StopAutomation)](./Actions/StopAutomation.md)
   * [Stop Flow (StopFlow)](./Actions/StopFlow.md)
   * [Stop Udp Listener (StopUdpListener)](./Actions/StopUdpListener.md)
   * [Switch Activity (SwitchActivity)](./Actions/SwitchActivity.md)
