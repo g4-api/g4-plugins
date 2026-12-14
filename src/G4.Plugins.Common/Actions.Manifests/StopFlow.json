@@ -92,6 +92,7 @@
 					"name": "ban",
 					"svg": null
 				},
+				"interrupt": true,
 				"label": "Stop Flow",
 				"model": "ActionRuleModel"
 			},

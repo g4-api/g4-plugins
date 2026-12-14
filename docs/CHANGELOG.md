@@ -3,6 +3,24 @@
 All notable changes to G4 Plugins are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- `StopAutomation` action in `G4.Plugins.Common`. It stops the whole automation the rule belongs to: the run the rule
+  is in, every other run that shares its automation id, and every data row of the same invocation. Stopped runs start
+  no more stages, jobs or rules, close the driver sessions they opened, and are not reported as failed. It takes no
+  argument and is the same stop as the Stop request of a client.
+- `interrupt: true` under `context.integration.sequentialWorkflow` in the `StopFlow`, `StopAutomation` and
+  `CloseBrowser` manifests. The workflow designer reads it and draws no line out of these steps. The value changes
+  the drawing only.
+
+### Changed
+
+- The plugins use the engine packages 2026.12.14.115, which add the stop of a whole automation that `StopAutomation`
+  asks for.
+- `StopFlow` and `CloseBrowser` behave as before.
+
 ## 2026.12.03.185
 
 ### Changed
