@@ -1,0 +1,283 @@
+﻿{
+	"aliases": [],
+	"author": {
+		"name": "Roei Sabag",
+		"link": "https://www.linkedin.com/in/roei-sabag-247aa18/"
+	},
+	"categories": [
+		"FlowControl"
+	],
+	"context": {
+		"integration": {
+			"github": {
+				"document": "https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/StopAutomation.md",
+				"source": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Common/Actions/StopAutomation.cs"
+			},
+			"rag": {
+				"description": "StopAutomation stops the whole automation from inside a flow. Use it after a guard check fails or when one data row finds a fatal state. Every run that shares the automation id and every data row stop, each run closes the driver sessions it opened, and the stop is not reported as a failure.",
+				"qa": [
+					{
+						"question": "What does StopAutomation do?",
+						"answer": "It stops the whole automation the rule belongs to: the run the rule is in, every other run that shares its automation id, and every data row of the same invocation."
+					},
+					{
+						"question": "Which parameters does StopAutomation take?",
+						"answer": "None. It takes no argument, no parameters and no element."
+					},
+					{
+						"question": "How does StopAutomation appear in the workflow designer?",
+						"answer": "It is an Action task with the stop icon and the label Stop Automation, marked as a step the flow does not continue after."
+					},
+					{
+						"question": "When should I use StopAutomation and when StopFlow?",
+						"answer": "Use StopAutomation to end everything. Use StopFlow to close only the current driver and continue on a job or stage that has its own driver."
+					},
+					{
+						"question": "What does a StopAutomation rule look like?",
+						"answer": "The rule has `$type` set to `Action` and `pluginName` set to `StopAutomation`. It needs no other property."
+					},
+					{
+						"question": "What is the plugin key of StopAutomation?",
+						"answer": "StopAutomation."
+					},
+					{
+						"question": "What is the manifest version of StopAutomation?",
+						"answer": "4."
+					},
+					{
+						"question": "What namespace is StopAutomation in?",
+						"answer": "G4.Plugins.Common."
+					},
+					{
+						"question": "Who is the author of StopAutomation?",
+						"answer": "Roei Sabag."
+					},
+					{
+						"question": "Which platforms does StopAutomation support?",
+						"answer": "Any."
+					},
+					{
+						"question": "Which category does StopAutomation belong to?",
+						"answer": "FlowControl."
+					},
+					{
+						"question": "Does StopAutomation have aliases?",
+						"answer": "No. StopAutomation is the only name."
+					},
+					{
+						"question": "Where is the source code of StopAutomation?",
+						"answer": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Common/Actions/StopAutomation.cs"
+					},
+					{
+						"question": "Where is the documentation of StopAutomation?",
+						"answer": "https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/StopAutomation.md"
+					},
+					{
+						"question": "How does the manifest describe the value of StopAutomation?",
+						"answer": "It lets a flow end everything at once when there is no reason to go on, for example after a failed guard condition or a fatal state in one data row."
+					},
+					{
+						"question": "Is a run that StopAutomation stopped reported as failed?",
+						"answer": "No. Skipped rules stay reported as not started, no exception is reported for the stop, and the rule that was running when the stop arrived is reported as complete."
+					},
+					{
+						"question": "What is the MCP tool title of StopAutomation?",
+						"answer": "The MCP tool title is Stop Automation."
+					}
+				]
+			},
+			"sequentialWorkflow": {
+				"$type": "Action",
+				"componentType": "task",
+				"iconProvider": {
+					"name": "stop",
+					"svg": null
+				},
+				"interrupt": true,
+				"label": "Stop Automation",
+				"model": "ActionRuleModel"
+			},
+			"mcp": {
+				"title": "Stop Automation"
+			}
+		}
+	},
+	"description": [
+		"### Purpose",
+		"",
+		"Stops the whole automation the rule belongs to. The stop covers the run the rule is in, every other run that shares its automation id, and every data row of the same invocation. Stopped runs start no more stages, jobs or rules, so a flow can end everything at once when there is no reason to go on. A stopped run is not a failed run.",
+		"",
+		"### Key Features and Functionality",
+		"",
+		"| Feature | Description |",
+		"| --- | --- |",
+		"| Whole Automation Stop | Stops the run the rule is in and every other run that shares its automation id. |",
+		"| Data Row Stop | Stops every data row of the same invocation. Rows that have not started yet do not start. |",
+		"| No Further Steps | A stopped run skips the rest of the job, including the rest of a loop or a branch, and starts no later job or stage. |",
+		"| Own Driver Jobs and Stages | Jobs and stages that have their own `driverParameters` do not start either. |",
+		"| Parallel Lanes | Stops the lanes of a Parallel container, background lanes included. A lane that waits for its turn does not start. |",
+		"| Driver Cleanup | Each stopped run closes the driver sessions it opened itself and removes them from the driver registry. |",
+		"| Normal End | Skipped rules stay reported as not started. No exception is reported for the stop. The rule that was running when the stop arrived is reported as complete. |",
+		"| Same Stop as a Client | It is the same stop as the Stop request of a client, for example the Stop button of the workflow designer. |",
+		"| No Arguments | Takes no argument, no parameters and no element. |",
+		"",
+		"### Usages in RPA",
+		"",
+		"| Use Case | Description |",
+		"| --- | --- |",
+		"| Guard Condition | Place it inside a `SetCondition` branch to stop the automation when a guard condition fails. |",
+		"| Fatal State in a Data Row | Stop all data rows when one row finds a state that blocks them all, such as a system under maintenance or a locked login. |",
+		"| Stop from a Parallel Lane | Stop every lane of a Parallel container from one lane. |",
+		"",
+		"### Usages in Automation Testing",
+		"",
+		"| Use Case | Description |",
+		"| --- | --- |",
+		"| Precondition Guard | Stop the test run inside a `SetCondition` branch when a precondition check fails. The skipped rules are reported as not started, not as failed. |",
+		"| System Under Maintenance | Stop the remaining data rows of a data-driven test when one row finds the system under maintenance. |",
+		"| Locked Login | Stop all data rows when one row finds the test login locked, so the rows that have not started do not start. |",
+		"",
+		"### Requirements and Limitations",
+		"",
+		"| Topic | Description |",
+		"| --- | --- |",
+		"| Shared Automation Id | Two invocations that use the same automation id at the same time are both stopped. The id is all the engine has to tell them apart. |",
+		"| Drivers of Other Runs | A driver that the run reached with the `Id(...)` driver function was opened by another run and stays open. |",
+		"| StopFlow | `StopFlow` closes only the current driver and skips only the rules that run on that driver. A job or stage with its own driver still runs, so a flow can close one session and continue on another. |",
+		"| CloseBrowser | `CloseBrowser` only closes the browser. |"
+	],
+	"examples": [
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"Another invocation uses the same automation id at the same time",
+						"Data rows of the invocation have not started yet",
+						"The run uses a driver that another run opened"
+					],
+					"expected_result": "The whole automation stops: every run that shares the automation id and every data row of the invocation start no more stages, jobs or rules.",
+					"notes": "The rule takes no argument. Each stopped run closes the driver sessions it opened itself. The stop is not a failure: skipped rules stay reported as not started and the rule that was running is reported as complete.",
+					"use_case": "stop_whole_automation",
+					"version": "4"
+				},
+				"labels": [
+					"AutomationStop",
+					"DataRows",
+					"DriverCleanup",
+					"FlowControl"
+				]
+			},
+			"description": [
+				"### Stop the Whole Automation",
+				"",
+				"Stops the run the rule is in, every other run that shares its automation id, and every data row of the same invocation.",
+				"The rule needs no argument. Place it at the point where nothing more should run."
+			],
+			"rule": {
+				"$type": "Action",
+				"pluginName": "StopAutomation"
+			}
+		},
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"Banner element is not on the page",
+						"Banner text differs from the expected text",
+						"Other data rows are already running"
+					],
+					"expected_result": "When the banner text equals `System under maintenance`, the whole automation stops and data rows that have not started yet do not start.",
+					"notes": "`SetCondition` compares the text of the element found by the CSS selector `#statusBanner` with the expected text. `StopAutomation` sits in the `true` branch and takes no argument. The rule has no `false` branch, so nothing is stopped when the text is different.",
+					"use_case": "stop_all_data_rows_on_maintenance_banner",
+					"version": "4"
+				},
+				"labels": [
+					"ConditionCheck",
+					"DataRows",
+					"FatalState",
+					"FlowControl"
+				]
+			},
+			"description": [
+				"### Stop All Data Rows When the System Is Under Maintenance",
+				"",
+				"A `SetCondition` rule checks whether the text of the element `#statusBanner` equals `System under maintenance`.",
+				"When it does, the `true` branch runs `StopAutomation`, which stops every data row of the invocation, including rows that have not started yet."
+			],
+			"rule": {
+				"$type": "Switch",
+				"argument": "{{$ --Condition:ElementText --Operator:Equal --Expected:System under maintenance}}",
+				"branches": {
+					"true": [
+						{
+							"$type": "Action",
+							"pluginName": "StopAutomation"
+						}
+					]
+				},
+				"locator": "CssSelector",
+				"onElement": "#statusBanner",
+				"pluginName": "SetCondition"
+			}
+		},
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"Page URL has a query string or a trailing slash",
+						"Rule runs inside a lane of a Parallel container",
+						"Rule runs inside a loop"
+					],
+					"expected_result": "When the page URL does not match the dashboard address, the whole automation stops and the rest of the job, later jobs and later stages do not start.",
+					"notes": "The `NotMatch` operator makes the `true` branch run when the page URL does not match the expected value. `StopAutomation` takes no argument. The skipped rules stay reported as not started and no exception is reported for the stop.",
+					"use_case": "stop_automation_when_page_url_guard_fails",
+					"version": "4"
+				},
+				"labels": [
+					"ConditionCheck",
+					"FlowControl",
+					"GuardCondition",
+					"UrlCheck"
+				]
+			},
+			"description": [
+				"### Stop the Automation When a Guard Condition Fails",
+				"",
+				"A `SetCondition` rule compares the page URL with `https://portal.example.com/dashboard` using the `NotMatch` operator.",
+				"When the URL does not match, the `true` branch runs `StopAutomation` and no more stages, jobs or rules start."
+			],
+			"rule": {
+				"$type": "Switch",
+				"argument": "{{$ --Condition:PageUrl --Operator:NotMatch --Expected:https://portal.example.com/dashboard}}",
+				"branches": {
+					"true": [
+						{
+							"$type": "Action",
+							"pluginName": "StopAutomation"
+						}
+					]
+				},
+				"pluginName": "SetCondition"
+			}
+		}
+	],
+	"key": "StopAutomation",
+	"namespace": "G4.Plugins.Common",
+	"parameters": [],
+	"platforms": [
+		"Any"
+	],
+	"pluginType": "Action",
+	"properties": [],
+	"protocol": {
+		"apiDocumentation": "None",
+		"w3c": "None"
+	},
+	"summary": [
+		"Stops the whole automation from inside a flow: every run that shares the automation id and every data row of the same invocation.",
+		"Starts no more stages, jobs or rules after the stop, and data rows that have not started yet do not start.",
+		"Ends a stopped run as a normal stop, not as a failure, and closes the driver sessions that run opened.",
+		"Use it to end everything when a guard condition fails or one data row finds a fatal state."
+	],
+	"version": "4"
+}

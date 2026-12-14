@@ -60,6 +60,7 @@
 					"name": "circle-xmark",
 					"svg": null
 				},
+				"interrupt": true,
 				"label": "Close Browser",
 				"model": "ActionRuleModel"
 			},
