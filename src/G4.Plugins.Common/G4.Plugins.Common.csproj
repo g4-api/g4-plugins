@@ -29,7 +29,7 @@
 		<PackageReference Include="G4.Extensions" Version="2026.12.14.115" />
 		<PackageReference Include="G4.Plugins" Version="2026.12.14.115" />
 		<PackageReference Include="PdfPig" Version="0.1.16" />
-		<PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.15" />
+		<PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.16" />
 	</ItemGroup>
 
 	<ItemGroup>
