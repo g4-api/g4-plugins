@@ -3,6 +3,14 @@
 All notable changes to G4 Plugins are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- Live tests that run `RegisterParameter` on the SAP driver server. The plugin reads its value from a SAP element on
+  both XPath engines, `Legacy` and `Xpath3`. On `Xpath3` it keeps text that is not valid XPath. The plugins need no
+  change for the `Xpath3` engine.
+
 ## 2026.12.24.187
 
 ### Added
