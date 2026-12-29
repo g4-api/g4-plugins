@@ -1,0 +1,310 @@
+{
+    "author": {
+        "link": "https://www.linkedin.com/in/roei-sabag-247aa18/",
+        "name": "Roei Sabag"
+    },
+    "categories": [
+        "Swing"
+    ],
+    "context": {
+        "integration": {
+            "github": {
+                "document": "https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SetSwingCell.md",
+                "source": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Swing/SetSwingCell.cs"
+            },
+            "mcp": {
+                "title": "Set Swing Cell"
+            },
+            "rag": {
+                "description": "SetSwingCell writes text into a cell of a Java Swing table and finds the row by the texts of its other columns. It checks the driver and the address before the table is touched, accepts values that a flow reads at run time, and finds rows out of view, so the right record changes on every run.",
+                "qa": [
+                    {
+                        "question": "What does SetSwingCell do?",
+                        "answer": "It replaces the text of one cell of a Java Swing table."
+                    },
+                    {
+                        "question": "How does SetSwingCell find the row?",
+                        "answer": "Where names the texts of the row as a JSON object, and Row names its position from 0."
+                    },
+                    {
+                        "question": "Where does SetSwingCell run in a G4 flow?",
+                        "answer": "It runs as an Action task in a Swing driver session, often inside a loop over a data source. Documentation: https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SetSwingCell.md Source: https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Swing/SetSwingCell.cs"
+                    },
+                    {
+                        "question": "Should a SetSwingCell rule use Row or Where?",
+                        "answer": "Prefer Where, because a position names another record after the table is sorted."
+                    },
+                    {
+                        "question": "How is a SetSwingCell rule defined?",
+                        "answer": "Use pluginName SetSwingCell, the locator of the table, and an argument such as {{$ --Row:0 --Column:Quantity --Value:12}}."
+                    },
+                    {
+                        "question": "Which cells does SetSwingCell cover?",
+                        "answer": "It covers cells with a text editor, also in rows that are out of view."
+                    },
+                    {
+                        "question": "What happens when a SetSwingCell rule has both Row and Where?",
+                        "answer": "The step fails before the table is touched."
+                    },
+                    {
+                        "question": "What is the manifest version of SetSwingCell?",
+                        "answer": "The manifest version is 4."
+                    },
+                    {
+                        "question": "Who is the author of SetSwingCell?",
+                        "answer": "The author is Roei Sabag."
+                    },
+                    {
+                        "question": "What is the MCP tool title of SetSwingCell?",
+                        "answer": "The MCP tool title is Set Swing Cell."
+                    }
+                ]
+            },
+            "sequentialWorkflow": {
+                "$type": "Action",
+                "componentType": "task",
+                "iconProvider": {
+                    "name": "file-pen",
+                    "svg": null
+                },
+                "label": "Set Swing Cell",
+                "model": "ActionRuleModel"
+            }
+        }
+    },
+    "description": [
+        "### Purpose",
+        "",
+        "Writes text into one cell of a Java Swing table and replaces what was there.",
+        "The row is found by its position or by the texts of its other columns.",
+        "A flow updates the right record even when the table is sorted differently or the row is out of view.",
+        "",
+        "### Key Features and Functionality",
+        "",
+        "| Feature | Description |",
+        "| --- | --- |",
+        "| Row by Texts | Finds the row whose columns show the texts in `Where`. |",
+        "| Row by Position | Uses the row position in `Row`, counted from 0. |",
+        "| Rows out of View | Finds rows that the user has to scroll to. |",
+        "| Replaced Text | Clears the cell before it types `Value`. |",
+        "| Base64 Input | Decodes `Value` and `Where` when the `Base64` switch is present. |",
+        "",
+        "### Usages in RPA",
+        "",
+        "| Use Case | Description |",
+        "| --- | --- |",
+        "| Record Updates | Writes a new quantity into the row of a given order number. |",
+        "| Data Entry | Fills the columns of a table row by row from a data source. |",
+        "",
+        "### Usages in Automation Testing",
+        "",
+        "| Use Case | Description |",
+        "| --- | --- |",
+        "| Input Rules | Verifies how a table reacts to a value outside the permitted range. |",
+        "| Totals | Verifies that a total changes after a quantity is edited. |",
+        "",
+        "### Requirements and Limitations",
+        "",
+        "A Swing driver session is required.",
+        "The cell needs a text editor; click a cell with a check box instead.",
+        "The table can refuse a value by its own rules and keep the old one."
+    ],
+    "examples": [
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "No row shows the text",
+                        "Several rows show the text"
+                    ],
+                    "expected_result": "The Quantity of order 1003 is 12.",
+                    "notes": "The first matching row is used. Add a second column to Where when the first one is not unique.",
+                    "use_case": "set_cell_by_row_texts",
+                    "version": "4"
+                },
+                "labels": [
+                    "CellUpdate",
+                    "RecordSearch",
+                    "Swing",
+                    "TableEditing"
+                ]
+            },
+            "description": [
+                "### Set a cell of a known record",
+                "",
+                "The rule finds a table with the `Xpath` locator and searches the row whose Order column shows 1003.",
+                "The `{{$ --Where:... --Column:... --Value:...}}` parameter syntax binds the row texts, the column header and the new text."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Where:{\"Order\":\"1003\"} --Column:Quantity --Value:12}}",
+                "locator": "Xpath",
+                "onElement": "//JTable[@name='orders']",
+                "pluginName": "SetSwingCell"
+            }
+        },
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "The table has fewer rows",
+                        "The user sorted the table"
+                    ],
+                    "expected_result": "The Quantity of the first row is 12.",
+                    "notes": "The position follows the order on the screen, so the same number names another record after sorting.",
+                    "use_case": "set_cell_by_position",
+                    "version": "4"
+                },
+                "labels": [
+                    "CellUpdate",
+                    "PositionSelection",
+                    "Swing",
+                    "TableEditing"
+                ]
+            },
+            "description": [
+                "### Set a cell by its position",
+                "",
+                "The rule finds a table with the `Xpath` locator and uses its first row.",
+                "The `{{$ --Row:0 --Column:... --Value:...}}` parameter syntax binds the row position, the column header and the new text."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Row:0 --Column:Quantity --Value:12}}",
+                "locator": "Xpath",
+                "onElement": "//JTable[@name='orders']",
+                "pluginName": "SetSwingCell"
+            }
+        },
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "Only one of the two values is encoded",
+                        "The value is not valid Base64"
+                    ],
+                    "expected_result": "The Customer of order 1003 is Ann --Bob.",
+                    "notes": "The switch applies to both Where and Value. Macros inside the decoded texts are resolved.",
+                    "use_case": "set_cell_with_base64_text",
+                    "version": "4"
+                },
+                "labels": [
+                    "Base64",
+                    "CellUpdate",
+                    "Swing",
+                    "TableEditing"
+                ]
+            },
+            "description": [
+                "### Set a cell to a text with dashes",
+                "",
+                "The rule writes the text `Ann --Bob`, which a plain parameter cannot carry.",
+                "The `{{$ --Where:... --Column:... --Value:... --Base64}}` parameter syntax binds two encoded values and the switch."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Where:eyJPcmRlciI6IjEwMDMifQ== --Column:Customer --Value:QW5uIC0tQm9i --Base64}}",
+                "locator": "Xpath",
+                "onElement": "//JTable[@name='orders']",
+                "pluginName": "SetSwingCell"
+            }
+        }
+    ],
+    "key": "SetSwingCell",
+    "namespace": "G4.Plugins.Ui",
+    "parameters": [
+        {
+            "description": [
+                "Tells the step that `Value` and `Where` are encoded as Base64 (UTF-8).",
+                "Use it when a text holds a space followed by two dashes, so the text arrives whole.",
+                "Both parameters have to be encoded when both are present."
+            ],
+            "mandatory": false,
+            "name": "Base64",
+            "type": "Switch"
+        },
+        {
+            "description": [
+                "Names the column by its header, such as `Quantity`.",
+                "The header keeps the step valid when the user moves the columns."
+            ],
+            "mandatory": true,
+            "name": "Column",
+            "type": "String"
+        },
+        {
+            "description": [
+                "Sets the position of the row from 0, in the order the user sees.",
+                "Use it for tables whose order is fixed, and use `Where` for all others.",
+                "A rule holds either `Row` or `Where`, so the record is never ambiguous."
+            ],
+            "mandatory": false,
+            "name": "Row",
+            "type": "Number"
+        },
+        {
+            "description": [
+                "Holds the text to write.",
+                "It replaces the old text of the cell.",
+                "The table decides whether it accepts the text, for example only digits in a number column."
+            ],
+            "mandatory": true,
+            "name": "Value",
+            "type": "String"
+        },
+        {
+            "description": [
+                "Names the row by the texts of its columns as a JSON object, such as `{\"Order\":\"1003\"}`.",
+                "Use the texts the user sees, and add columns until only one row matches.",
+                "The step finds the record after sorting, because it does not depend on a position."
+            ],
+            "mandatory": false,
+            "name": "Where",
+            "type": "String|Json"
+        }
+    ],
+    "platforms": [
+        "SwingNative"
+    ],
+    "pluginType": "Action",
+    "properties": [
+        {
+            "description": [
+                "Carries the row, the column and the text as one parameter expression, such as `{{$ --Row:0 --Column:Quantity --Value:12}}`.",
+                "The step has no cell and no text without it."
+            ],
+            "mandatory": true,
+            "name": "Argument",
+            "type": "String|Expression"
+        },
+        {
+            "default": "Xpath",
+            "description": [
+                "Sets how the control in `OnElement` is found.",
+                "`Xpath` is the default, which reads the control tree the Swing driver reports."
+            ],
+            "mandatory": false,
+            "name": "Locator",
+            "type": "String"
+        },
+        {
+            "description": [
+                "Names the table that holds the cell.",
+                "The row and the column are searched in this table only."
+            ],
+            "mandatory": true,
+            "name": "OnElement",
+            "type": "String"
+        }
+    ],
+    "protocol": {
+        "apiDocumentation": "None",
+        "w3c": "POST /session/{session id}/swing/element/{element id}/cell"
+    },
+    "summary": [
+        "Writes text into a cell of a Java Swing table.",
+        "Finds the row by its position or by the texts in its other columns, such as the order number.",
+        "Updates the right record even when the table is sorted or has thousands of rows."
+    ],
+    "version": "4"
+}

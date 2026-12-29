@@ -1,0 +1,287 @@
+{
+    "author": {
+        "link": "https://www.linkedin.com/in/roei-sabag-247aa18/",
+        "name": "Roei Sabag"
+    },
+    "categories": [
+        "Swing"
+    ],
+    "context": {
+        "integration": {
+            "github": {
+                "document": "https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SelectSwingMenu.md",
+                "source": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Swing/SelectSwingMenu.cs"
+            },
+            "mcp": {
+                "title": "Select Swing Menu"
+            },
+            "rag": {
+                "description": "SelectSwingMenu selects an item of a Java Swing menu by the texts that lead to it. It checks the driver and the path before a menu opens, waits for items that appear at run time, and also handles context menus, so a menu step does not break when another window comes to the front.",
+                "qa": [
+                    {
+                        "question": "What does SelectSwingMenu do?",
+                        "answer": "It opens the menus along a path of texts and selects the last item."
+                    },
+                    {
+                        "question": "How is the path written in SelectSwingMenu?",
+                        "answer": "Path is a JSON array of the exact texts, such as [\"File\",\"Export\",\"PDF\"]."
+                    },
+                    {
+                        "question": "Where does SelectSwingMenu run in a G4 flow?",
+                        "answer": "It runs as an Action task in a Swing driver session. Documentation: https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SelectSwingMenu.md Source: https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Swing/SelectSwingMenu.cs"
+                    },
+                    {
+                        "question": "Why use SelectSwingMenu instead of several clicks?",
+                        "answer": "An open menu closes when another window comes to the front, and one step leaves no time for that."
+                    },
+                    {
+                        "question": "How is a SelectSwingMenu rule defined?",
+                        "answer": "Use pluginName SelectSwingMenu and an argument such as {{$ --Path:[\"File\",\"Export\",\"PDF\"]}}."
+                    },
+                    {
+                        "question": "Which menus does SelectSwingMenu cover?",
+                        "answer": "It covers the menu bar of a window, one menu or internal frame, and context menus."
+                    },
+                    {
+                        "question": "What happens when SelectSwingMenu finds a disabled item?",
+                        "answer": "The step fails and nothing is selected."
+                    },
+                    {
+                        "question": "What is the manifest version of SelectSwingMenu?",
+                        "answer": "The manifest version is 4."
+                    },
+                    {
+                        "question": "Who is the author of SelectSwingMenu?",
+                        "answer": "The author is Roei Sabag."
+                    },
+                    {
+                        "question": "What is the MCP tool title of SelectSwingMenu?",
+                        "answer": "The MCP tool title is Select Swing Menu."
+                    }
+                ]
+            },
+            "sequentialWorkflow": {
+                "$type": "Action",
+                "componentType": "task",
+                "iconProvider": {
+                    "name": "list-check",
+                    "svg": null
+                },
+                "label": "Select Swing Menu",
+                "model": "ActionRuleModel"
+            }
+        }
+    },
+    "description": [
+        "### Purpose",
+        "",
+        "Selects an item of a Java Swing menu by the texts the user reads on the way to it.",
+        "It works with the menu bar of the window, one menu or internal frame, and the context menu of a control.",
+        "The whole path is one step, so a menu does not close halfway when another window comes to the front.",
+        "",
+        "### Key Features and Functionality",
+        "",
+        "| Feature | Description |",
+        "| --- | --- |",
+        "| Menu Bar | Selects from the current window when `OnElement` is left out. |",
+        "| One Menu | Selects below the menu or internal frame found by `OnElement`. |",
+        "| Context Menu | Right-clicks the control and selects from its context menu when `ContextMenu` is present. |",
+        "| Late Items | Waits up to `Timeout` for items that the application adds when the menu opens. |",
+        "",
+        "### Usages in RPA",
+        "",
+        "| Use Case | Description |",
+        "| --- | --- |",
+        "| Exports | Starts an export through File, Export and the wanted format. |",
+        "| Screen Navigation | Opens a screen that is reachable only through the menu bar. |",
+        "| Record Actions | Renames or deletes a record through its context menu. |",
+        "",
+        "### Usages in Automation Testing",
+        "",
+        "| Use Case | Description |",
+        "| --- | --- |",
+        "| Menu Structure | Verifies that a menu item exists and opens the right screen. |",
+        "| Permissions | Verifies that a locked menu item cannot be selected. |",
+        "",
+        "### Requirements and Limitations",
+        "",
+        "A Swing driver session is required.",
+        "The texts have to match exactly, including three dots at the end of an item.",
+        "A disabled or missing item fails the step."
+    ],
+    "examples": [
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "A menu item is disabled",
+                        "A text differs in letter case or ends with three dots"
+                    ],
+                    "expected_result": "The application starts its PDF export.",
+                    "notes": "The step returns as soon as the item is selected, also when the item opens a dialog.",
+                    "use_case": "select_from_menu_bar",
+                    "version": "4"
+                },
+                "labels": [
+                    "MenuSelection",
+                    "NestedMenu",
+                    "Swing",
+                    "WindowMenu"
+                ]
+            },
+            "description": [
+                "### Select from the menu bar",
+                "",
+                "The rule names no control, so it uses the menu bar of the current window.",
+                "The `{{$ --Path:[...]}}` parameter syntax binds the texts of the two menus and the item."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Path:[\"File\",\"Export\",\"PDF\"]}}",
+                "pluginName": "SelectSwingMenu"
+            }
+        },
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "OnElement is missing",
+                        "The control has no context menu"
+                    ],
+                    "expected_result": "The table runs the Delete item of its context menu.",
+                    "notes": "A single text needs no JSON array. Find a cell instead of the table when the menu depends on the row.",
+                    "use_case": "select_from_context_menu",
+                    "version": "4"
+                },
+                "labels": [
+                    "ContextMenu",
+                    "MenuSelection",
+                    "RecordAction",
+                    "Swing"
+                ]
+            },
+            "description": [
+                "### Select from a context menu",
+                "",
+                "The rule finds a table with the `Xpath` locator, right-clicks it and selects an item of its context menu.",
+                "The `{{$ --Path:Delete --ContextMenu}}` parameter syntax binds one text and the switch."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Path:Delete --ContextMenu}}",
+                "locator": "Xpath",
+                "onElement": "//JTable[@name='orders']",
+                "pluginName": "SelectSwingMenu"
+            }
+        },
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "The item appears after the timeout",
+                        "Two items have the same text"
+                    ],
+                    "expected_result": "The application opens Order 1003 from the recent list.",
+                    "notes": "The step continues as soon as the item appears, so a long timeout does not slow down a fast application.",
+                    "use_case": "wait_for_late_menu_items",
+                    "version": "4"
+                },
+                "labels": [
+                    "LateContent",
+                    "MenuSelection",
+                    "Swing",
+                    "Timeout"
+                ]
+            },
+            "description": [
+                "### Wait for items that load late",
+                "",
+                "The rule selects an item that the application adds after the menu opens.",
+                "The `{{$ --Path:[...] --Timeout:00:00:10}}` parameter syntax binds the path and the longest wait."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Path:[\"Recent\",\"Order 1003\"] --Timeout:00:00:10}}",
+                "pluginName": "SelectSwingMenu"
+            }
+        }
+    ],
+    "key": "SelectSwingMenu",
+    "namespace": "G4.Plugins.Ui",
+    "parameters": [
+        {
+            "description": [
+                "Selects from the context menu of the control in `OnElement` instead of a normal menu.",
+                "The driver right-clicks the control and selects in one step, so the menu cannot close in between."
+            ],
+            "mandatory": false,
+            "name": "ContextMenu",
+            "type": "Switch"
+        },
+        {
+            "description": [
+                "Lists the exact texts from the top as a JSON array, such as `[\"File\",\"Export\",\"PDF\"]`.",
+                "A menu with a single step accepts the plain text, such as `Paste`.",
+                "The texts decide which item is selected, so they have to match what the user sees."
+            ],
+            "mandatory": true,
+            "name": "Path",
+            "type": "String|Json"
+        },
+        {
+            "description": [
+                "Sets how long to wait for items that appear late, such as `00:00:10`.",
+                "The default is 3 seconds, which is enough for menus with fixed items.",
+                "Raise it when the application loads the items of a menu from a server."
+            ],
+            "mandatory": false,
+            "name": "Timeout",
+            "type": "Time|Number"
+        }
+    ],
+    "platforms": [
+        "SwingNative"
+    ],
+    "pluginType": "Action",
+    "properties": [
+        {
+            "description": [
+                "Carries the path and the switches as one parameter expression, such as `{{$ --Path:Paste --ContextMenu}}`.",
+                "The step has no item to select without it."
+            ],
+            "mandatory": true,
+            "name": "Argument",
+            "type": "String|Expression"
+        },
+        {
+            "default": "Xpath",
+            "description": [
+                "Sets how the control in `OnElement` is found.",
+                "`Xpath` is the default, which reads the control tree the Swing driver reports."
+            ],
+            "mandatory": false,
+            "name": "Locator",
+            "type": "String"
+        },
+        {
+            "description": [
+                "Names the menu, the internal frame, or the control with the context menu.",
+                "Leave it out to select from the menu bar of the current window.",
+                "The `ContextMenu` switch needs it, because a context menu belongs to one control."
+            ],
+            "mandatory": false,
+            "name": "OnElement",
+            "type": "String"
+        }
+    ],
+    "protocol": {
+        "apiDocumentation": "None",
+        "w3c": "POST /session/{session id}/swing/menu"
+    },
+    "summary": [
+        "Selects an item of a Java Swing menu by the texts that lead to it, such as File, Export, PDF.",
+        "Opens every menu on the way in one step, also a context menu.",
+        "Keeps menu steps stable, because no menu can close between two clicks."
+    ],
+    "version": "4"
+}

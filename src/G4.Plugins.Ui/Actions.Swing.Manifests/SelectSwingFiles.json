@@ -1,0 +1,235 @@
+{
+    "author": {
+        "link": "https://www.linkedin.com/in/roei-sabag-247aa18/",
+        "name": "Roei Sabag"
+    },
+    "categories": [
+        "Swing"
+    ],
+    "context": {
+        "integration": {
+            "github": {
+                "document": "https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SelectSwingFiles.md",
+                "source": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Swing/SelectSwingFiles.cs"
+            },
+            "mcp": {
+                "title": "Select Swing Files"
+            },
+            "rag": {
+                "description": "SelectSwingFiles selects files in a Java Swing file dialog by their full path and confirms it. It checks the driver and the paths before the dialog is touched, accepts paths that a flow builds at run time, and takes one file or several, so imports do not depend on the folder the dialog opens in.",
+                "qa": [
+                    {
+                        "question": "What does SelectSwingFiles do?",
+                        "answer": "It selects files in an open Java Swing file dialog and confirms the dialog."
+                    },
+                    {
+                        "question": "How are several files passed to SelectSwingFiles?",
+                        "answer": "Paths takes a JSON array of full paths with doubled backslashes."
+                    },
+                    {
+                        "question": "Where does SelectSwingFiles run in a G4 flow?",
+                        "answer": "It runs as an Action task after the step that opens the dialog, in a Swing driver session. Documentation: https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SelectSwingFiles.md Source: https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Swing/SelectSwingFiles.cs"
+                    },
+                    {
+                        "question": "Which machine do the paths of SelectSwingFiles belong to?",
+                        "answer": "They belong to the machine that runs the application."
+                    },
+                    {
+                        "question": "How is a SelectSwingFiles rule defined?",
+                        "answer": "Use pluginName SelectSwingFiles, the locator //JFileChooser, and an argument such as {{$ --Paths:C:\\data\\orders.csv}}."
+                    },
+                    {
+                        "question": "Which dialogs does SelectSwingFiles cover?",
+                        "answer": "It covers Java Swing file dialogs, not the native dialog of Windows."
+                    },
+                    {
+                        "question": "What happens when a file of SelectSwingFiles does not exist?",
+                        "answer": "The step fails and the dialog stays open."
+                    },
+                    {
+                        "question": "What is the manifest version of SelectSwingFiles?",
+                        "answer": "The manifest version is 4."
+                    },
+                    {
+                        "question": "Who is the author of SelectSwingFiles?",
+                        "answer": "The author is Roei Sabag."
+                    },
+                    {
+                        "question": "What is the MCP tool title of SelectSwingFiles?",
+                        "answer": "The MCP tool title is Select Swing Files."
+                    }
+                ]
+            },
+            "sequentialWorkflow": {
+                "$type": "Action",
+                "componentType": "task",
+                "iconProvider": {
+                    "name": "file-import",
+                    "svg": null
+                },
+                "label": "Select Swing Files",
+                "model": "ActionRuleModel"
+            }
+        }
+    },
+    "description": [
+        "### Purpose",
+        "",
+        "Selects files in a Java Swing file dialog by their full path and confirms the dialog.",
+        "The flow does not click through folders, so it works from any starting folder.",
+        "",
+        "### Key Features and Functionality",
+        "",
+        "| Feature | Description |",
+        "| --- | --- |",
+        "| One File | Takes the plain path of a single file. |",
+        "| Several Files | Takes a JSON array of paths when the dialog permits more than one file. |",
+        "| Confirmation | Presses the approve button of the dialog after the selection. |",
+        "",
+        "### Usages in RPA",
+        "",
+        "| Use Case | Description |",
+        "| --- | --- |",
+        "| Imports | Loads a data file that an earlier step downloaded. |",
+        "| Attachments | Adds several documents to a record in one step. |",
+        "",
+        "### Usages in Automation Testing",
+        "",
+        "| Use Case | Description |",
+        "| --- | --- |",
+        "| File Types | Verifies how an import reacts to a file of the wrong type. |",
+        "| Import Results | Verifies the records that appear after a test file is loaded. |",
+        "",
+        "### Requirements and Limitations",
+        "",
+        "A Swing driver session is required, and the dialog has to be open.",
+        "The files have to exist on the machine that runs the application.",
+        "A native file dialog of Windows is not a Swing dialog and cannot be used."
+    ],
+    "examples": [
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "The dialog is not open yet",
+                        "The file does not exist"
+                    ],
+                    "expected_result": "The dialog closes and the application receives orders.csv.",
+                    "notes": "A single path is written as it is, without JSON and without doubled backslashes.",
+                    "use_case": "select_single_file",
+                    "version": "4"
+                },
+                "labels": [
+                    "FileDialog",
+                    "FileSelection",
+                    "Import",
+                    "Swing"
+                ]
+            },
+            "description": [
+                "### Select one file",
+                "",
+                "The rule finds the open file dialog with the `Xpath` locator and selects one file.",
+                "The `{{$ --Paths:C:\\data\\orders.csv}}` parameter syntax binds the plain path."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Paths:C:\\data\\orders.csv}}",
+                "locator": "Xpath",
+                "onElement": "//JFileChooser",
+                "pluginName": "SelectSwingFiles"
+            }
+        },
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "A backslash is not doubled",
+                        "The dialog permits only one file"
+                    ],
+                    "expected_result": "The dialog closes and the application receives both files.",
+                    "notes": "The dialog has to permit several files; otherwise the step fails and nothing is selected.",
+                    "use_case": "select_several_files",
+                    "version": "4"
+                },
+                "labels": [
+                    "FileDialog",
+                    "FileSelection",
+                    "MultipleFiles",
+                    "Swing"
+                ]
+            },
+            "description": [
+                "### Select several files",
+                "",
+                "The rule finds the open file dialog with the `Xpath` locator and selects two files.",
+                "The `{{$ --Paths:[...]}}` parameter syntax binds a JSON array of paths with doubled backslashes."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Paths:[\"C:\\\\data\\\\a.pdf\",\"C:\\\\data\\\\b.pdf\"]}}",
+                "locator": "Xpath",
+                "onElement": "//JFileChooser",
+                "pluginName": "SelectSwingFiles"
+            }
+        }
+    ],
+    "key": "SelectSwingFiles",
+    "namespace": "G4.Plugins.Ui",
+    "parameters": [
+        {
+            "description": [
+                "Holds the full path of the file, such as `C:\\data\\orders.csv`.",
+                "Write several files as a JSON array, where every backslash is doubled.",
+                "The paths belong to the machine of the application, which can differ from the machine of the flow."
+            ],
+            "mandatory": true,
+            "name": "Paths",
+            "type": "String|Json"
+        }
+    ],
+    "platforms": [
+        "SwingNative"
+    ],
+    "pluginType": "Action",
+    "properties": [
+        {
+            "description": [
+                "Carries the paths as one parameter expression, such as `{{$ --Paths:C:\\data\\orders.csv}}`.",
+                "The step has no file to select without it."
+            ],
+            "mandatory": true,
+            "name": "Argument",
+            "type": "String|Expression"
+        },
+        {
+            "default": "Xpath",
+            "description": [
+                "Sets how the control in `OnElement` is found.",
+                "`Xpath` is the default, which reads the control tree the Swing driver reports."
+            ],
+            "mandatory": false,
+            "name": "Locator",
+            "type": "String"
+        },
+        {
+            "description": [
+                "Names the open file dialog.",
+                "`//JFileChooser` fits almost every application, because only one file dialog is open at a time."
+            ],
+            "mandatory": true,
+            "name": "OnElement",
+            "type": "String"
+        }
+    ],
+    "protocol": {
+        "apiDocumentation": "None",
+        "w3c": "POST /session/{session id}/swing/element/{element id}/files"
+    },
+    "summary": [
+        "Selects one or more files in a Java Swing file dialog and confirms it.",
+        "Takes the full path, so no folder has to be opened by hand.",
+        "Completes uploads and imports in one step."
+    ],
+    "version": "4"
+}
