@@ -1,0 +1,281 @@
+{
+    "author": {
+        "link": "https://www.linkedin.com/in/roei-sabag-247aa18/",
+        "name": "Roei Sabag"
+    },
+    "categories": [
+        "Swing"
+    ],
+    "context": {
+        "integration": {
+            "github": {
+                "document": "https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/InvokeSwingMethod.md",
+                "source": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Swing/InvokeSwingMethod.cs"
+            },
+            "mcp": {
+                "title": "Invoke Swing Method"
+            },
+            "rag": {
+                "description": "InvokeSwingMethod calls a method of a Java Swing control, such as selecting all rows of a table. It checks the driver and the arguments before the call, accepts values that a flow builds at run time, and permits only listed methods, so a selection step behaves the same on every run.",
+                "qa": [
+                    {
+                        "question": "What does InvokeSwingMethod do?",
+                        "answer": "It calls one method, such as selectAll, on the Java Swing control found by OnElement."
+                    },
+                    {
+                        "question": "How are arguments passed to InvokeSwingMethod?",
+                        "answer": "Arguments holds them as a JSON array in call order, such as [2,5]."
+                    },
+                    {
+                        "question": "Where does InvokeSwingMethod run in a G4 flow?",
+                        "answer": "It runs as an Action task in a Swing driver session. Documentation: https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/InvokeSwingMethod.md Source: https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Swing/InvokeSwingMethod.cs"
+                    },
+                    {
+                        "question": "When is InvokeSwingMethod better than a click?",
+                        "answer": "Use it to select a range or everything in one step; use a click for a single row or button."
+                    },
+                    {
+                        "question": "How is an InvokeSwingMethod rule defined?",
+                        "answer": "Use pluginName InvokeSwingMethod, an OnElement locator, and an argument such as {{$ --Method:selectAll}}."
+                    },
+                    {
+                        "question": "Which controls does InvokeSwingMethod cover?",
+                        "answer": "It covers selections of tables, trees, lists and text fields, and the focus of every control."
+                    },
+                    {
+                        "question": "What happens when InvokeSwingMethod names a method the driver does not permit?",
+                        "answer": "The step fails and the control stays unchanged."
+                    },
+                    {
+                        "question": "What is the manifest version of InvokeSwingMethod?",
+                        "answer": "The manifest version is 4."
+                    },
+                    {
+                        "question": "Who is the author of InvokeSwingMethod?",
+                        "answer": "The author is Roei Sabag."
+                    },
+                    {
+                        "question": "What is the MCP tool title of InvokeSwingMethod?",
+                        "answer": "The MCP tool title is Invoke Swing Method."
+                    }
+                ]
+            },
+            "sequentialWorkflow": {
+                "$type": "Action",
+                "componentType": "task",
+                "iconProvider": {
+                    "name": "play",
+                    "svg": null
+                },
+                "label": "Invoke Swing Method",
+                "model": "ActionRuleModel"
+            }
+        }
+    },
+    "description": [
+        "### Purpose",
+        "",
+        "Calls one method on a Java Swing control, such as `selectAll` on a table or `requestFocusInWindow` on any control.",
+        "The arguments are written as a JSON array, so numbers and flags keep their type.",
+        "A flow uses it to change a selection or the focus in one step.",
+        "",
+        "### Key Features and Functionality",
+        "",
+        "| Feature | Description |",
+        "| --- | --- |",
+        "| Method Call | Calls the method named by `Method` on the control found by `OnElement`. |",
+        "| Typed Arguments | Passes the `Arguments` JSON array in call order. |",
+        "| No Arguments | Calls the method without arguments when `Arguments` is left out. |",
+        "| Early Check | Reads the arguments before the control is searched, so a wrong value calls nothing. |",
+        "",
+        "### Usages in RPA",
+        "",
+        "| Use Case | Description |",
+        "| --- | --- |",
+        "| Bulk Selection | Selects every row of an order table before the rows are copied or deleted. |",
+        "| Row Ranges | Selects the rows 2 to 5 of a table before a button acts on them. |",
+        "| Text Selection | Selects the text of a field, so the next keys replace it. |",
+        "",
+        "### Usages in Automation Testing",
+        "",
+        "| Use Case | Description |",
+        "| --- | --- |",
+        "| Selection Rules | Verifies that a button is enabled only when rows are selected. |",
+        "| Focus Rules | Verifies what a form shows when a field gets the focus. |",
+        "",
+        "### Requirements and Limitations",
+        "",
+        "A Swing driver session is required.",
+        "The driver permits selection methods of tables, trees, lists and text fields, and the focus request of every control; another method fails the step.",
+        "The value a method returns is not kept."
+    ],
+    "examples": [
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "The method name is written in another letter case",
+                        "The table allows only one selected row"
+                    ],
+                    "expected_result": "Every row of the orders table is selected.",
+                    "notes": "A table that allows a single selection keeps its own rule and selects no more than it permits.",
+                    "use_case": "call_method_without_arguments",
+                    "version": "4"
+                },
+                "labels": [
+                    "MethodCall",
+                    "NoArguments",
+                    "Selection",
+                    "Swing"
+                ]
+            },
+            "description": [
+                "### Select all rows",
+                "",
+                "The rule finds a table with the `Xpath` locator and calls `selectAll` on it.",
+                "The `{{$ --Method:selectAll}}` parameter syntax binds only the method name."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Method:selectAll}}",
+                "locator": "Xpath",
+                "onElement": "//JTable[@name='orders']",
+                "pluginName": "InvokeSwingMethod"
+            }
+        },
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "A row number is larger than the number of rows",
+                        "Arguments is not a JSON array"
+                    ],
+                    "expected_result": "The rows 2 to 5 of the orders table are selected.",
+                    "notes": "Rows are counted in the order the user sees, so sorting the table changes which records are selected.",
+                    "use_case": "call_method_with_arguments",
+                    "version": "4"
+                },
+                "labels": [
+                    "MethodCall",
+                    "RowRange",
+                    "Swing",
+                    "TypedArguments"
+                ]
+            },
+            "description": [
+                "### Select a range of rows",
+                "",
+                "The rule finds a table with the `Xpath` locator and calls `setRowSelectionInterval` on it.",
+                "The `{{$ --Method:... --Arguments:[2,5]}}` parameter syntax binds the method name and two whole numbers.",
+                "The first number is the first row and the second number is the last one, both counted from 0."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Method:setRowSelectionInterval --Arguments:[2,5]}}",
+                "locator": "Xpath",
+                "onElement": "//JTable[@name='orders']",
+                "pluginName": "InvokeSwingMethod"
+            }
+        },
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "The field is disabled",
+                        "The window is in the background"
+                    ],
+                    "expected_result": "The customer field has the focus of its window.",
+                    "notes": "Java gives the focus only while the window is active, so a window in the background keeps the request without effect.",
+                    "use_case": "request_control_focus",
+                    "version": "4"
+                },
+                "labels": [
+                    "Focus",
+                    "MethodCall",
+                    "Swing",
+                    "TextField"
+                ]
+            },
+            "description": [
+                "### Give a field the focus",
+                "",
+                "The rule finds a text field with the `Xpath` locator and calls `requestFocusInWindow` on it.",
+                "The `{{$ --Method:requestFocusInWindow}}` parameter syntax binds only the method name."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Method:requestFocusInWindow}}",
+                "locator": "Xpath",
+                "onElement": "//JTextField[@name='customer']",
+                "pluginName": "InvokeSwingMethod"
+            }
+        }
+    ],
+    "key": "InvokeSwingMethod",
+    "namespace": "G4.Plugins.Ui",
+    "parameters": [
+        {
+            "description": [
+                "Lists the values for the method as a JSON array in call order, such as `[2,5]`.",
+                "Whole numbers and `true` or `false` are accepted, because the methods the driver permits take nothing else.",
+                "Leave it out for a method without values."
+            ],
+            "mandatory": false,
+            "name": "Arguments",
+            "type": "String|Json"
+        },
+        {
+            "description": [
+                "Names the method to call, such as `selectAll` or `setRowSelectionInterval`.",
+                "The name decides what the control does, and its letter case has to match the Java method."
+            ],
+            "mandatory": true,
+            "name": "Method",
+            "type": "String"
+        }
+    ],
+    "platforms": [
+        "SwingNative"
+    ],
+    "pluginType": "Action",
+    "properties": [
+        {
+            "description": [
+                "Carries the method name and its arguments as one parameter expression, such as `{{$ --Method:selectAll}}`.",
+                "The step has nothing to call without it."
+            ],
+            "mandatory": true,
+            "name": "Argument",
+            "type": "String|Expression"
+        },
+        {
+            "default": "Xpath",
+            "description": [
+                "Sets how the control in `OnElement` is found.",
+                "`Xpath` is the default, which reads the control tree the Swing driver reports."
+            ],
+            "mandatory": false,
+            "name": "Locator",
+            "type": "String"
+        },
+        {
+            "description": [
+                "Names the control the method is called on, such as a table, a tree or a text field.",
+                "The method acts on this control only, so an exact locator protects the others."
+            ],
+            "mandatory": true,
+            "name": "OnElement",
+            "type": "String"
+        }
+    ],
+    "protocol": {
+        "apiDocumentation": "None",
+        "w3c": "POST /session/{session id}/swing/element/{element id}/call"
+    },
+    "summary": [
+        "Calls a method of a Java Swing control, such as selecting all rows of a table or clearing a selection.",
+        "Passes whole numbers and flags in the order the method expects.",
+        "Reaches selection and focus actions that a plain click cannot perform."
+    ],
+    "version": "4"
+}
