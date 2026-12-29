@@ -3,6 +3,24 @@
 All notable changes to G4 Plugins are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- Five actions for Java Swing applications in `G4.Plugins.Ui`. All of them need a session of the `SwingDriver`.
+  - `InvokeSwingMethod` calls a method of a control, such as selecting all rows of a table.
+  - `SetSwingProperty` sets a property of a control, such as the value of a slider.
+  - `SelectSwingMenu` selects an item of a menu bar, a menu or a context menu by its texts in one step.
+  - `SetSwingCell` writes text into a table cell and finds the row by its position or by the texts of its columns.
+  - `SelectSwingFiles` selects files in a Swing file dialog and confirms it.
+- Live tests that run `RegisterParameter` on the SAP driver server. The plugin reads its value from a SAP element on
+  both XPath engines, `Legacy` and `Xpath3`. On `Xpath3` it keeps text that is not valid XPath. The plugins need no
+  change for the `Xpath3` engine.
+
+### Changed
+
+- The plugins use engine packages that include the `SwingDriver`.
+
 ## 2026.12.24.187
 
 ### Added

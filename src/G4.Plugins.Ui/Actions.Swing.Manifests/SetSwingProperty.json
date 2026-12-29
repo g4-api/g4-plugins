@@ -1,0 +1,248 @@
+{
+    "author": {
+        "link": "https://www.linkedin.com/in/roei-sabag-247aa18/",
+        "name": "Roei Sabag"
+    },
+    "categories": [
+        "Swing"
+    ],
+    "context": {
+        "integration": {
+            "github": {
+                "document": "https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SetSwingProperty.md",
+                "source": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Swing/SetSwingProperty.cs"
+            },
+            "mcp": {
+                "title": "Set Swing Property"
+            },
+            "rag": {
+                "description": "SetSwingProperty sets a property of a Java Swing control, such as the value of a slider. It checks the driver and the value before the change, accepts numbers that a flow reads at run time, and permits only listed properties, so a control reaches the same state on every run.",
+                "qa": [
+                    {
+                        "question": "What does SetSwingProperty do?",
+                        "answer": "It sets one property, such as value, on the Java Swing control found by OnElement."
+                    },
+                    {
+                        "question": "Which values does SetSwingProperty accept?",
+                        "answer": "Value accepts a whole number, true or false."
+                    },
+                    {
+                        "question": "Where does SetSwingProperty run in a G4 flow?",
+                        "answer": "It runs as an Action task that prepares a control for later steps in a Swing driver session. Documentation: https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SetSwingProperty.md Source: https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.Swing/SetSwingProperty.cs"
+                    },
+                    {
+                        "question": "When is SetSwingProperty better than dragging a slider?",
+                        "answer": "Use it when the slider has to reach an exact number."
+                    },
+                    {
+                        "question": "How is a SetSwingProperty rule defined?",
+                        "answer": "Use pluginName SetSwingProperty, an OnElement locator, and an argument such as {{$ --Name:value --Value:70}}."
+                    },
+                    {
+                        "question": "Which controls does SetSwingProperty cover?",
+                        "answer": "It covers sliders, scroll bars, dividers, text carets, tabs, lists and combo boxes."
+                    },
+                    {
+                        "question": "What happens when the Value of SetSwingProperty is plain text?",
+                        "answer": "The step reports a format error and the control keeps its state."
+                    },
+                    {
+                        "question": "What is the manifest version of SetSwingProperty?",
+                        "answer": "The manifest version is 4."
+                    },
+                    {
+                        "question": "Who is the author of SetSwingProperty?",
+                        "answer": "The author is Roei Sabag."
+                    },
+                    {
+                        "question": "What is the MCP tool title of SetSwingProperty?",
+                        "answer": "The MCP tool title is Set Swing Property."
+                    }
+                ]
+            },
+            "sequentialWorkflow": {
+                "$type": "Action",
+                "componentType": "task",
+                "iconProvider": {
+                    "name": "gears",
+                    "svg": null
+                },
+                "label": "Set Swing Property",
+                "model": "ActionRuleModel"
+            }
+        }
+    },
+    "description": [
+        "### Purpose",
+        "",
+        "Sets one property of a Java Swing control, such as the value of a slider or the position of a divider.",
+        "The value is a whole number, or `true` or `false`.",
+        "A flow uses it to reach an exact position that is hard to hit with the mouse.",
+        "",
+        "### Key Features and Functionality",
+        "",
+        "| Feature | Description |",
+        "| --- | --- |",
+        "| Property Change | Writes `Value` to the property named by `Name` on the control found by `OnElement`. |",
+        "| Exact Position | Sets a slider, a scroll bar or a divider to a number instead of dragging it. |",
+        "| Selection by Position | Selects a tab, a list entry or a combo box entry by its position from 0. |",
+        "| Early Check | Reads the value before the control is searched, so a wrong value changes nothing. |",
+        "",
+        "### Usages in RPA",
+        "",
+        "| Use Case | Description |",
+        "| --- | --- |",
+        "| Setting Levels | Sets a discount or a volume slider to the number from a data source. |",
+        "| Scrolling | Moves a scroll bar to bring the wanted part of a form into view. |",
+        "| Tab Changes | Opens a tab by its position when its title changes with the language. |",
+        "",
+        "### Usages in Automation Testing",
+        "",
+        "| Use Case | Description |",
+        "| --- | --- |",
+        "| Boundary Values | Verifies how a form reacts to the lowest and the highest value of a slider. |",
+        "| Layout Checks | Verifies that both sides of a divider stay usable at a given position. |",
+        "",
+        "### Requirements and Limitations",
+        "",
+        "A Swing driver session is required.",
+        "The driver permits the value of sliders and scroll bars, the divider position, the caret position of text fields, and the selected position of tabs, lists and combo boxes; another property fails the step.",
+        "The text of a field is no property here; type it with a keyboard action.",
+        "To check the result with the `ElementAttribute` condition of `Assert`, write the attribute as `Value` with a capital letter; the lower-case name is read as a browser value and comes back empty."
+    ],
+    "examples": [
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "The number is outside the range of the slider",
+                        "The slider is disabled"
+                    ],
+                    "expected_result": "The discount slider stands at 70.",
+                    "notes": "The application receives the change like a move of the user. A number outside the range stops at the nearest end.",
+                    "use_case": "set_slider_value",
+                    "version": "4"
+                },
+                "labels": [
+                    "ExactValue",
+                    "NumberValue",
+                    "PropertyChange",
+                    "Swing"
+                ]
+            },
+            "description": [
+                "### Set a slider to an exact value",
+                "",
+                "The rule finds a slider with the `Xpath` locator and sets its `value` property.",
+                "The `{{$ --Name:value --Value:70}}` parameter syntax binds the property name and a whole number."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Name:value --Value:70}}",
+                "locator": "Xpath",
+                "onElement": "//JSlider[@name='discount']",
+                "pluginName": "SetSwingProperty"
+            }
+        },
+        {
+            "context": {
+                "annotations": {
+                    "edge_cases": [
+                        "The position is larger than the number of tabs",
+                        "The tab is disabled"
+                    ],
+                    "expected_result": "The second tab is open.",
+                    "notes": "Positions are counted from 0. Click a tab by its title instead when the order of the tabs can change.",
+                    "use_case": "select_tab_by_position",
+                    "version": "4"
+                },
+                "labels": [
+                    "Navigation",
+                    "PositionSelection",
+                    "PropertyChange",
+                    "Swing"
+                ]
+            },
+            "description": [
+                "### Open a tab by its position",
+                "",
+                "The rule finds a group of tabs with the `Xpath` locator and sets its `selectedIndex` property.",
+                "The `{{$ --Name:selectedIndex --Value:1}}` parameter syntax binds the property name and the position of the second tab."
+            ],
+            "rule": {
+                "$type": "Action",
+                "argument": "{{$ --Name:selectedIndex --Value:1}}",
+                "locator": "Xpath",
+                "onElement": "//JTabbedPane[@name='mainTabs']",
+                "pluginName": "SetSwingProperty"
+            }
+        }
+    ],
+    "key": "SetSwingProperty",
+    "namespace": "G4.Plugins.Ui",
+    "parameters": [
+        {
+            "description": [
+                "Names the property to set, such as `value` or `selectedIndex`.",
+                "The name decides what changes on the control, and its letter case has to match the Java property."
+            ],
+            "mandatory": true,
+            "name": "Name",
+            "type": "String"
+        },
+        {
+            "description": [
+                "Holds the new value: a whole number, `true` or `false`.",
+                "A position is counted from 0, so `0` selects the first tab or entry.",
+                "Any other text fails the step before the control changes."
+            ],
+            "mandatory": true,
+            "name": "Value",
+            "type": "String|Json"
+        }
+    ],
+    "platforms": [
+        "SwingNative"
+    ],
+    "pluginType": "Action",
+    "properties": [
+        {
+            "description": [
+                "Carries the property name and its value as one parameter expression, such as `{{$ --Name:value --Value:70}}`.",
+                "The step has nothing to set without it."
+            ],
+            "mandatory": true,
+            "name": "Argument",
+            "type": "String|Expression"
+        },
+        {
+            "default": "Xpath",
+            "description": [
+                "Sets how the control in `OnElement` is found.",
+                "`Xpath` is the default, which reads the control tree the Swing driver reports."
+            ],
+            "mandatory": false,
+            "name": "Locator",
+            "type": "String"
+        },
+        {
+            "description": [
+                "Names the control whose property is set, such as a slider or a group of tabs.",
+                "Only this control changes, so an exact locator protects the others."
+            ],
+            "mandatory": true,
+            "name": "OnElement",
+            "type": "String"
+        }
+    ],
+    "protocol": {
+        "apiDocumentation": "None",
+        "w3c": "POST /session/{session id}/swing/element/{element id}/property"
+    },
+    "summary": [
+        "Sets a property of a Java Swing control, such as the value of a slider or the selected tab.",
+        "Writes a whole number or a flag in one step.",
+        "Moves sliders, scroll bars and dividers to an exact position without dragging."
+    ],
+    "version": "4"
+}
