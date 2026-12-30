@@ -3,7 +3,7 @@
 All notable changes to G4 Plugins are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 2026.12.30.189
 
 These changes need the UIA driver server 2026.12.30.52 or later. An older server does not know the keypad
 names, such as `Num Enter`, and does not press them.
