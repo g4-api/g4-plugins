@@ -87,6 +87,7 @@ internal sealed class FakeUiaServer : HttpMessageHandler
         var path = request.RequestUri.AbsolutePath;
         var isUser32 = path.Contains("/user32/", StringComparison.Ordinal);
 
+        // Record the request before any answer, so a failed one counts too.
         if (isUser32)
         {
             var body = request.Content == null
@@ -95,6 +96,7 @@ internal sealed class FakeUiaServer : HttpMessageHandler
             Requests.Enqueue((path.Replace("/wd/hub/session/id/user32/", string.Empty), body));
         }
 
+        // Wait until the driver gives up.
         if (isUser32 && IsHanging)
         {
             await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
@@ -102,14 +104,22 @@ internal sealed class FakeUiaServer : HttpMessageHandler
 
         // Answer like the server: an element, an error with its reason, or an empty value.
         var isError = isUser32 && Error != null;
-        var element = """{"value":{"element-6066-11e4-a52e-4f735466cecf":"field"}}""";
+        const string element = """{"value":{"element-6066-11e4-a52e-4f735466cecf":"field"}}""";
         var error = $$$"""{"value":{"error":"invalid argument","message":"{{{Error}}}"}}""";
-        var success = isUser32 ? """{"value":null}""" : element;
+        var success = isUser32
+            ? """{"value":null}"""
+            : element;
+        var content = isError
+            ? error
+            : success;
+        var statusCode = isError
+            ? HttpStatusCode.BadRequest
+            : HttpStatusCode.OK;
 
-        return new HttpResponseMessage(isError ? HttpStatusCode.BadRequest : HttpStatusCode.OK)
+        return new HttpResponseMessage(statusCode)
         {
             Content = new StringContent(
-                isError ? error : success,
+                content,
                 Encoding.UTF8,
                 mediaType: "application/json"
             ),

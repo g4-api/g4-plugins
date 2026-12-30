@@ -24,7 +24,9 @@ internal sealed record KeyboardKey(string Name, string WebDriverName)
     /// <returns>The key, or <c>null</c> when the label names none, as with a single character.</returns>
     public static KeyboardKey Find(string label)
     {
-        return string.IsNullOrEmpty(label) ? null : s_keys.GetValueOrDefault(label);
+        return string.IsNullOrEmpty(label)
+            ? null
+            : s_keys.GetValueOrDefault(label);
     }
 
     // Builds the lookup from every spelling to its key.
@@ -106,6 +108,7 @@ internal sealed record KeyboardKey(string Name, string WebDriverName)
             // Both vocabularies often share one name, so the second one replaces the same entry.
             keys[webDriverName ?? name] = key;
 
+            // Reject a spelling that two keys share, because it would name the wrong one.
             foreach (var label in labels)
             {
                 keys.Add(label, key);

@@ -15,13 +15,13 @@ namespace G4.Plugins.Ui.Actions.User32
         {
             // Read the text from the Keys parameter, or from the rule's argument when there is none.
             var keys = pluginData.Parameters.Get(key: "Keys", defaultValue: string.Empty);
-            var text = string.IsNullOrEmpty(keys) ? pluginData.Rule.Argument : keys;
+            var text = string.IsNullOrEmpty(keys)
+                ? pluginData.Rule.Argument
+                : keys;
 
             // Type the text. The rule fails when the text, an option, the element or the driver is not supported.
-            this.SendUser32KeyboardInput(pluginData, new User32KeyboardInputRequest
-            {
-                Text = text ?? string.Empty
-            });
+            var request = new User32KeyboardInputRequest { Text = text ?? string.Empty };
+            this.SendUser32KeyboardInput(pluginData, request);
 
             return this.NewPluginResponse();
         }

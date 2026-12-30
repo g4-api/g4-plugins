@@ -21,10 +21,8 @@ namespace G4.Plugins.Ui.Actions.User32
             var keysData = pluginData.Parameters.Get("Key", pluginData.Rule.Argument);
 
             // Send the keys. The rule fails when one of them, an option or the driver is not supported.
-            this.SendUser32KeyboardInput(pluginData, new User32KeyboardInputRequest
-            {
-                ScanCodes = NewKeys(keysData)
-            });
+            var request = new User32KeyboardInputRequest { ScanCodes = NewKeys(keysData) };
+            this.SendUser32KeyboardInput(pluginData, request);
 
             return this.NewPluginResponse();
         }
@@ -32,8 +30,10 @@ namespace G4.Plugins.Ui.Actions.User32
         // Converts the key data, which holds one key or a JSON array of keys, into the names the driver knows.
         private static string[] NewKeys(string keysData)
         {
+            // Read the keys, one or many.
             var labels = GetLabels();
 
+            // Require at least one key, because an empty press looks like a success.
             if (labels == null || labels.Length == 0)
             {
                 throw new InvalidArgumentException("No key was given. Set the Key parameter or the argument.");
@@ -55,7 +55,9 @@ namespace G4.Plugins.Ui.Actions.User32
             {
                 try
                 {
-                    return keysData.AssertJson() ? JsonSerializer.Deserialize<string[]>(keysData) : [keysData];
+                    return keysData.AssertJson()
+                        ? JsonSerializer.Deserialize<string[]>(keysData)
+                        : [keysData];
                 }
                 catch (JsonException e)
                 {

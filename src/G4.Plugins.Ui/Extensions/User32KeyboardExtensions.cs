@@ -66,6 +66,7 @@ internal static class User32KeyboardExtensions
     {
         var value = pluginData.Parameters.Get(key: "Delay", defaultValue: string.Empty);
 
+        // Use the pause of the driver when the rule sets none.
         if (string.IsNullOrEmpty(value))
         {
             return User32KeyboardInputOptions.DefaultDelay;
@@ -74,6 +75,7 @@ internal static class User32KeyboardExtensions
         // A value that is no time turns into the lowest time, which the range check rejects.
         var delay = value.ConvertToTimeSpan(defaultValue: TimeSpan.MinValue).TotalMilliseconds;
 
+        // Accept the range that the driver accepts.
         if (delay is >= 0 and <= User32KeyboardInputOptions.MaxDelay)
         {
             return (int)delay;
