@@ -17,6 +17,7 @@ This ensures that the target element becomes active and ready for subsequent use
 | --- | --- |
 | Set Focus Action | Activates the target UI element by setting keyboard focus on it, preparing it for further interactions. |
 | Silent Skip      | If the target element is not found, the plugin exits silently without raising an error.                 |
+| Safe Guard       | Fails with an error when the session has no UIA driver.                                                 |
 
 ### Usage in RPA
 

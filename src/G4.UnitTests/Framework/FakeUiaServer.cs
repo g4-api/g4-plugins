@@ -7,6 +7,7 @@ using G4.WebDriver.Remote.Uia;
 
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Http;
 using System.Reflection;
@@ -131,6 +132,11 @@ internal sealed class FakeUiaServer : HttpMessageHandler
     /// Stands in for the engine, which a real run creates with the credentials of a G4 user.
     /// </summary>
     /// <remarks>The type is public and not sealed, because the runtime derives the proxy from it.</remarks>
+    [SuppressMessage(
+        category: "Performance",
+        checkId: "CA1852:Seal internal types",
+        Justification = "The runtime derives the proxy from this type, so it cannot be sealed."
+    )]
     public class EmptyInvoker : DispatchProxy
     {
         /// <inheritdoc />

@@ -22,6 +22,7 @@ internal static class User32KeyboardExtensions
     /// <exception cref="NotSupportedException">The driver of the session cannot send native input.</exception>
     public static IUser32Driver GetUser32Driver(this PluginBase plugin, PluginDataModel pluginData)
     {
+        // Use the session as it is when its driver can send native input.
         if (plugin.WebDriver is IUser32Driver driver)
         {
             return driver;
