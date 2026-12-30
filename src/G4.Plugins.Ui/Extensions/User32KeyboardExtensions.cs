@@ -14,6 +14,26 @@ namespace G4.Extensions;
 internal static class User32KeyboardExtensions
 {
     /// <summary>
+    /// Gets the driver of the session as one that sends native input.
+    /// </summary>
+    /// <param name="plugin">The keyboard action that runs.</param>
+    /// <param name="pluginData">The rule, which names the action in the error.</param>
+    /// <returns>The driver of the session.</returns>
+    /// <exception cref="NotSupportedException">The driver of the session cannot send native input.</exception>
+    public static IUser32Driver GetUser32Driver(this PluginBase plugin, PluginDataModel pluginData)
+    {
+        if (plugin.WebDriver is IUser32Driver driver)
+        {
+            return driver;
+        }
+
+        // Report the session, because a silent return looks like a completed action.
+        var driverName = plugin.WebDriver?.GetType().Name ?? "no driver";
+        var message = $"'{pluginData.Rule.PluginName}' needs a UIA driver session, but the session has {driverName}.";
+        throw new NotSupportedException(message);
+    }
+
+    /// <summary>
     /// Focuses the requested element, if any, and sends the keys or the text of a request.
     /// </summary>
     /// <param name="plugin">The keyboard action that runs.</param>
@@ -28,13 +48,8 @@ internal static class User32KeyboardExtensions
         User32KeyboardInputRequest request
     )
     {
-        // Report a session that cannot type, because a silent return looks like typed text.
-        if (plugin.WebDriver is not IUser32Driver driver)
-        {
-            var driverName = plugin.WebDriver?.GetType().Name ?? "no driver";
-            var message = $"'{pluginData.Rule.PluginName}' needs a UIA driver session, but the session has {driverName}.";
-            throw new NotSupportedException(message);
-        }
+        // Stop when the session cannot type.
+        var driver = plugin.GetUser32Driver(pluginData);
 
         // Check the options before the focus moves, so a wrong rule changes nothing on the screen.
         request.Options = new User32KeyboardInputOptions

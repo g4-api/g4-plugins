@@ -1,4 +1,6 @@
-﻿using G4.Plugins.Ui.Actions.User32;
+﻿using G4.Models;
+using G4.Plugins.Engine;
+using G4.Plugins.Ui.Actions.User32;
 using G4.UnitTests.Framework;
 using G4.WebDriver.Exceptions;
 
@@ -7,6 +9,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
 
 namespace G4.UnitTests.Plugins.Ui;
 
@@ -148,5 +151,31 @@ public class User32KeyboardInputTests
         Assert.AreEqual(expected: "layouts", actual: route);
         Assert.AreEqual(expected: """{"layout":"he-IL"}""", actual: body);
         Assert.AreEqual(expected: failing.Error, actual: error.Message);
+    }
+
+    [TestMethod(DisplayName = "Verify that the SwitchKeyboardLayout action fails without a UIA driver.")]
+    public void SwitchKeyboardLayoutNoUiaDriverTest()
+    {
+        // Arrange: a session without any driver.
+        var setup = new G4PluginSetupModel
+        {
+            Automation = new G4AutomationModel(),
+            Context = new G4Environment(),
+            Invoker = DispatchProxy.Create<IAutomationInvoker, FakeUiaServer.EmptyInvoker>()
+        };
+        var rule = new ActionRuleModel
+        {
+            Argument = "he-IL",
+            PluginName = nameof(SwitchKeyboardLayout)
+        };
+
+        // Act: switch the layout.
+        var error = Assert.ThrowsExactly<NotSupportedException>(
+            () => new SwitchKeyboardLayout(setup).Send(new PluginDataModel { Rule = rule })
+        );
+
+        // Assert: the message names the action and the missing driver.
+        const string expected = "'SwitchKeyboardLayout' needs a UIA driver session";
+        Assert.Contains(expected, error.Message);
     }
 }

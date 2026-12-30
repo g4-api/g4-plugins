@@ -17,8 +17,8 @@ names, such as `Num Enter`, and does not press them.
 
 ### Changed
 
-- `SendUser32KeyboardKey` and `SendUser32Keys` fail when the session has no UIA driver. They used to do nothing and
-  report success.
+- `SendUser32KeyboardKey`, `SendUser32Keys` and `SwitchKeyboardLayout` fail when the session has no UIA driver. They used
+  to do nothing and report success.
 - `SendUser32KeyboardKey` presses the keypad keys themselves. `Num Enter` and `Num 5` used to press the main keys. A
   keypad digit types a number only while Num Lock is on.
 - A `Delay` of `0` means no pause. A rule without a `Delay` still pauses 100 milliseconds after each key.

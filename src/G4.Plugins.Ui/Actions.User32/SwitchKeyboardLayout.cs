@@ -3,7 +3,6 @@ using G4.Extensions;
 using G4.Models;
 using G4.WebDriver.Models;
 using G4.WebDriver.Remote;
-using G4.WebDriver.Remote.Uia;
 
 using System.Net.Http;
 
@@ -16,12 +15,8 @@ namespace G4.Plugins.Ui.Actions.User32
     {
         protected override PluginResponseModel OnSend(PluginDataModel pluginData)
         {
-            // Verify that the current WebDriver supports the IUser32Driver interface.
-            // If it doesn't, return a new (empty) plugin response indicating no action was performed.
-            if (WebDriver is not IUser32Driver)
-            {
-                return this.NewPluginResponse();
-            }
+            // Fail when the session cannot switch the layout, so a flow never types in the wrong one.
+            this.GetUser32Driver(pluginData);
 
             // Retrieve the keyboard layout from the plugin data or parameters.
             // Check if 'Keys' argument is present in plugin data and extract the value.

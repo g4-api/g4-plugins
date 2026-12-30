@@ -13,7 +13,7 @@
 				"source": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.User32/SwitchKeyboardLayout.cs"
 			},
 			"rag": {
-				"description": "SwitchKeyboardLayout switches the active OS keyboard layout in native Windows applications using the User32 API. It accepts a BCP-47 locale identifier via the KeyboardLayout parameter or a raw Argument fallback, defaulting to en-US when neither is provided. It requires an IUser32Driver-compatible WebDriver and returns silently without error if the driver is incompatible.",
+				"description": "SwitchKeyboardLayout switches the active OS keyboard layout in native Windows applications using the User32 API. It accepts a BCP-47 locale identifier via the KeyboardLayout parameter or a raw Argument fallback, defaulting to en-US when neither is provided. It requires a UIA driver session; with any other driver the rule fails with an error.",
 				"qa": [
 					{
 						"question": "What does SwitchKeyboardLayout do?",
@@ -25,7 +25,7 @@
 					},
 					{
 						"question": "What happens when the WebDriver does not implement IUser32Driver?",
-						"answer": "The plugin returns an empty response immediately and does not send any HTTP request. No error is raised."
+						"answer": "The rule fails with an error that names the driver of the session. No request is sent."
 					},
 					{
 						"question": "How does the KeyboardLayout parameter interact with the Argument property?",
@@ -61,7 +61,7 @@
 		"| OS-Level Layout Switch | Posts a layout change request to the User32 server, activating the specified locale as the active input method. |",
 		"| BCP-47 Locale Support  | Accepts standard BCP-47 locale identifiers such as `en-US` and `he-IL` for precise language targeting.          |",
 		"| Flexible Input         | Accepts the layout via the `KeyboardLayout` parameter or a raw `Argument` fallback, defaulting to `en-US`.      |",
-		"| Safe Guard             | Returns an empty response without error when the WebDriver does not implement `IUser32Driver`.                  |",
+		"| Safe Guard             | Fails with an error when the session has no UIA driver, so a flow does not type in the wrong layout.            |",
 		"",
 		"### Usage in RPA",
 		"",
@@ -82,7 +82,7 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"Non-IUser32Driver detected — plugin returns an empty response and no HTTP request is made",
+						"A session without a UIA driver fails the rule with an error, and no request is sent",
 						"The OS must have the he-IL keyboard layout installed for correct character rendering in the application",
 						"A layout that the server does not support, or that Windows does not switch to, fails the rule",
 						"Subsequent key input steps must also use the he-IL layout for correct character mapping"
@@ -119,7 +119,7 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"Non-IUser32Driver detected — plugin returns an empty response and no HTTP request is made",
+						"A session without a UIA driver fails the rule with an error, and no request is sent",
 						"The layout identifier must be a valid BCP-47 locale string; any other value fails the rule with the server's error",
 						"This form does not support combining additional parameters alongside the layout identifier"
 					],
@@ -155,7 +155,7 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"Non-IUser32Driver detected — plugin returns an empty response and no HTTP request is made",
+						"A session without a UIA driver fails the rule with an error, and no request is sent",
 						"Both Argument and KeyboardLayout parameter must be absent or empty for this default path to activate",
 						"If the session was previously set to a non-default layout, this step resets it to en-US"
 					],
