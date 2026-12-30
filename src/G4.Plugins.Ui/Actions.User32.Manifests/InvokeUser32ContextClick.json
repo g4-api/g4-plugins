@@ -44,7 +44,7 @@
 						"question": "How is InvokeUser32ContextClick described by its source contract?"
 					},
 					{
-						"answer": "A non-User32 driver produces an empty response, while a missing element and zero coordinates produce a validation error.",
+						"answer": "A session without a UIA driver fails the rule with an error, and a missing element with zero coordinates produces a validation error.",
 						"question": "How does InvokeUser32ContextClick handle unsupported or incomplete input?"
 					}
 				]
@@ -102,7 +102,7 @@
 				"annotations": {
 					"edge_cases": [
 						"A coordinate outside the visible desktop may produce no visible interaction",
-						"A non-User32 driver returns an empty response without moving the pointer",
+						"A session without a UIA driver fails the rule with an error, and the pointer does not move",
 						"Either X or Y being non-zero activates coordinate mode when no element is targeted",
 						"Zero values for both coordinates require an element target"
 					],
@@ -135,7 +135,7 @@
 				"annotations": {
 					"edge_cases": [
 						"A missing element raises the driver element lookup error",
-						"A non-User32 driver returns an empty response without moving the pointer",
+						"A session without a UIA driver fails the rule with an error, and the pointer does not move",
 						"Offsets can place the context click outside the element bounds",
 						"The element target takes precedence when coordinate parameters are also present"
 					],

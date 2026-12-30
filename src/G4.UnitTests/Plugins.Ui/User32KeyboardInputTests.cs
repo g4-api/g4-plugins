@@ -1,4 +1,5 @@
 ﻿using G4.Models;
+using G4.Plugins;
 using G4.Plugins.Engine;
 using G4.Plugins.Ui.Actions.User32;
 using G4.UnitTests.Framework;
@@ -153,8 +154,19 @@ public class User32KeyboardInputTests
         Assert.AreEqual(expected: failing.Error, actual: error.Message);
     }
 
-    [TestMethod(DisplayName = "Verify that the SwitchKeyboardLayout action fails without a UIA driver.")]
-    public void SwitchKeyboardLayoutNoUiaDriverTest()
+    [TestMethod(DisplayName = "Verify that every User32 action fails without a UIA driver.")]
+    #region *** Data Set ***
+    [DataRow(typeof(InvokeUser32Click))]
+    [DataRow(typeof(InvokeUser32ContextClick))]
+    [DataRow(typeof(InvokeUser32DoubleClick))]
+    [DataRow(typeof(InvokeUser32MiddleClick))]
+    [DataRow(typeof(MoveUser32Mouse))]
+    [DataRow(typeof(SendUser32KeyboardKey))]
+    [DataRow(typeof(SendUser32Keys))]
+    [DataRow(typeof(SetUser32Focus))]
+    [DataRow(typeof(SwitchKeyboardLayout))]
+    #endregion
+    public void User32ActionNoUiaDriverTest(Type action)
     {
         // Arrange: a session without any driver.
         var setup = new G4PluginSetupModel
@@ -165,17 +177,19 @@ public class User32KeyboardInputTests
         };
         var rule = new ActionRuleModel
         {
-            Argument = "he-IL",
-            PluginName = nameof(SwitchKeyboardLayout)
+            Argument = "a",
+            OnElement = "//Edit",
+            PluginName = action.Name
         };
+        var plugin = (PluginBase)Activator.CreateInstance(action, setup);
 
-        // Act: switch the layout.
+        // Act: run the rule.
         var error = Assert.ThrowsExactly<NotSupportedException>(
-            () => new SwitchKeyboardLayout(setup).Send(new PluginDataModel { Rule = rule })
+            () => plugin.Send(new PluginDataModel { Rule = rule })
         );
 
-        // Assert: the message names the action and the missing driver.
-        const string expected = "'SwitchKeyboardLayout' needs a UIA driver session";
+        // Assert: the message names the action and what it needs.
+        var expected = $"'{action.Name}' needs a UIA driver session";
         Assert.Contains(expected, error.Message);
     }
 }

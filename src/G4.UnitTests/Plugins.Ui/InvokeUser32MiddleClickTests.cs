@@ -67,7 +67,7 @@ namespace G4.UnitTests.Plugins.Ui
             Assert.Throws<MissingMandatoryParameterException>(() => Invoke<InvokeUser32MiddleClick>(ruleJson));
         }
 
-        [TestMethod(DisplayName = "Verify that InvokeUser32MiddleClick returns without errors " +
+        [TestMethod(DisplayName = "Verify that InvokeUser32MiddleClick fails " +
             "when no User32 driver is available.")]
         public void MiddleClickWithoutUser32DriverTest()
         {
@@ -78,11 +78,10 @@ namespace G4.UnitTests.Plugins.Ui
             };
             const string ruleJson = @"{""pluginName"":""InvokeUser32MiddleClick""}";
 
-            // Act: invoke the action without a driver so the compatibility guard returns before target validation.
-            var response = Invoke<InvokeUser32MiddleClick>(ruleJson, capabilities).Response;
-
-            // Assert: unsupported sessions preserve the sibling User32 no-op contract without recording an exception.
-            Assert.IsEmpty(response.Exceptions);
+            // Act and Assert: the driver check ends the rule before the target validation.
+            Assert.Throws<NotSupportedException>(
+                () => Invoke<InvokeUser32MiddleClick>(ruleJson, capabilities)
+            );
         }
 
         [TestMethod(DisplayName = "Verify that the InvokeUser32MiddleClick plugin manifest complies " +

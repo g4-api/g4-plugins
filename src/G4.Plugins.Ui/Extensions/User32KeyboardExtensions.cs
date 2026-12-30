@@ -9,14 +9,14 @@ using System;
 namespace G4.Extensions;
 
 /// <summary>
-/// Sends native keyboard input for the User32 keyboard actions, so they check and report problems the same way.
+/// Checks the session and sends native keyboard input for the User32 actions, so they report problems the same way.
 /// </summary>
 internal static class User32KeyboardExtensions
 {
     /// <summary>
     /// Gets the driver of the session as one that sends native input.
     /// </summary>
-    /// <param name="plugin">The keyboard action that runs.</param>
+    /// <param name="plugin">The User32 action that runs.</param>
     /// <param name="pluginData">The rule, which names the action in the error.</param>
     /// <returns>The driver of the session.</returns>
     /// <exception cref="NotSupportedException">The driver of the session cannot send native input.</exception>

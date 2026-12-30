@@ -21,12 +21,8 @@ namespace G4.Plugins.Ui.Actions.User32
     {
         protected override PluginResponseModel OnSend(PluginDataModel pluginData)
         {
-            // Check if the current WebDriver supports the IUser32Driver interface.
-            // If not, return an empty plugin response.
-            if (WebDriver is not IUser32Driver)
-            {
-                return this.NewPluginResponse();
-            }
+            // Fail when the session cannot send native input, so a flow never goes on without it.
+            this.GetUser32Driver(pluginData);
 
             // Retrieve offset and coordinate parameters from pluginData.
             var offsetX = int.Parse(pluginData.Parameters.Get("OffsetX", defaultValue: "0"));
