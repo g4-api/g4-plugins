@@ -45,7 +45,7 @@
 					},
 					{
 						"question": "What happens when the WebDriver does not support IUser32Driver?",
-						"answer": "The plugin returns an empty response immediately and no action is performed."
+						"answer": "The rule fails with an error that names the driver of the session. No action is performed."
 					}
 				]
 			},
@@ -102,7 +102,7 @@
 				"annotations": {
 					"edge_cases": [
 						"Both X and Y are zero — coordinate mode does not activate; element mode is used instead",
-						"Non-IUser32Driver detected — plugin returns an empty response with no action performed",
+						"A session without a UIA driver fails the rule with an error",
 						"Viewport coordinates outside the visible screen area may produce no visible click effect"
 					],
 					"expected_result": "The mouse cursor moves to viewport coordinates (100, 200) and a click is performed.",
@@ -135,7 +135,7 @@
 				"annotations": {
 					"edge_cases": [
 						"Element not found — an exception is raised by the User32 driver",
-						"Non-IUser32Driver detected — plugin returns an empty response with no action performed",
+						"A session without a UIA driver fails the rule with an error",
 						"Offset values push the click outside the element bounding box — the click still executes at the computed position"
 					],
 					"expected_result": "The mouse moves to the TopLeft corner of the target button plus the specified offsets and a click is performed.",

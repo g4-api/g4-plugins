@@ -41,7 +41,7 @@
 					},
 					{
 						"question": "What happens when the WebDriver does not support IUser32Driver?",
-						"answer": "The plugin returns an empty response immediately and no movement is performed."
+						"answer": "The rule fails with an error that names the driver of the session. No movement is performed."
 					},
 					{
 						"question": "What locator strategy does MoveUser32Mouse support?",
@@ -107,7 +107,7 @@
 				"annotations": {
 					"edge_cases": [
 						"Both X and Y are zero — coordinate mode does not activate; no movement occurs unless an element or offset is also specified",
-						"Non-IUser32Driver detected — plugin returns an empty response with no movement performed",
+						"A session without a UIA driver fails the rule with an error",
 						"Only one of X or Y is non-zero — coordinate mode still activates",
 						"Viewport coordinates outside the visible screen area may move the cursor off-screen with no visible effect"
 					],
@@ -143,7 +143,7 @@
 				"annotations": {
 					"edge_cases": [
 						"Both OffsetX and OffsetY are zero — pointer-offset mode does not activate and no movement occurs",
-						"Non-IUser32Driver detected — plugin returns an empty response with no movement performed",
+						"A session without a UIA driver fails the rule with an error",
 						"Only one of OffsetX or OffsetY is non-zero — pointer-offset mode still activates",
 						"Negative offset values move the cursor left or upward from the current position",
 						"Large offsets may move the cursor outside the visible screen area"
@@ -180,7 +180,7 @@
 				"annotations": {
 					"edge_cases": [
 						"Element not found — an exception is raised by the User32 driver",
-						"Non-IUser32Driver detected — plugin returns an empty response with no movement performed",
+						"A session without a UIA driver fails the rule with an error",
 						"Offset values push the cursor outside the element bounding box — movement still executes at the computed position",
 						"Both OffsetX and OffsetY are zero — cursor moves to the alignment point with no additional offset",
 						"X and Y are non-zero when an element is present — element mode takes precedence and coordinate mode is ignored"

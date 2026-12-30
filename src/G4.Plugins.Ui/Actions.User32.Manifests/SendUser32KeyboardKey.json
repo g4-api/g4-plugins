@@ -21,11 +21,11 @@
 					},
 					{
 						"question": "Which parameters does SendUser32KeyboardKey support?",
-						"answer": "Key (repeatable key name), Delay (pause between keys), Sticky (hold keys together), and KeyboardLayout (en-US or he-IL)."
+						"answer": "Key (repeatable key name), Delay (pause between keys, 100 milliseconds by default), Sticky (hold keys together), and KeyboardLayout (en-US or he-IL). The OnElement and Locator properties name an element to focus first."
 					},
 					{
 						"question": "What does SendUser32KeyboardKey need to run?",
-						"answer": "A User32-compatible UIA driver session on Windows; with any other driver it returns without sending keys. Documentation: https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SendUser32KeyboardKey.md Source: https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.User32/SendUser32KeyboardKey.cs"
+						"answer": "A UIA driver session on Windows; with any other driver the rule fails with an error and sends no key. Documentation: https://github.com/g4-api/g4-plugins/blob/main/docs/Actions/SendUser32KeyboardKey.md Source: https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.User32/SendUser32KeyboardKey.cs"
 					},
 					{
 						"question": "How do I send a plain letter key without Shift?",
@@ -45,7 +45,7 @@
 					},
 					{
 						"question": "What happens when a key name is not recognized?",
-						"answer": "No error is reported: without Sticky nothing is sent, and with Sticky an invalid scan code is sent for that key."
+						"answer": "The rule fails with an error that names the key, and no key is pressed, not even the known ones."
 					}
 				]
 			},
@@ -77,9 +77,11 @@
 		"| Native Application Support | Sends hardware scan codes to the active native Windows application.            |",
 		"| Multi-Key Sequences        | Repeats the `Key` parameter to press several keys in order.                    |",
 		"| Sticky Mode                | Holds all keys down together and releases them in reverse order for shortcuts. |",
-		"| Configurable Delay         | Sets the pause between keys; a value of 0 uses 100 milliseconds.               |",
+		"| Configurable Delay         | Sets the pause between keys; the default is 100 milliseconds and 0 means none. |",
 		"| Keyboard Layout Selection  | Switches between the `en-US` and `he-IL` layouts before sending keys.          |",
 		"| Alternate Key Names        | Accepts common spellings such as `Delete`, `PageDown`, and `Space`.            |",
+		"| Element Focus              | Focuses the element of `OnElement` before the first key is pressed.            |",
+		"| Visible Failures           | Fails the rule when a key, an option, the element or the driver is not usable. |",
 		"",
 		"### Usages in RPA",
 		"",
@@ -97,16 +99,16 @@
 		"",
 		"### Limitations",
 		"",
-		"An unknown key name is not reported as an error: without `Sticky` it sends nothing, and with `Sticky` it sends an invalid scan code."
+		"Keypad digits such as `Num 5` type a number only while Num Lock is on. The keypad names and the separate left and right modifiers need a UIA driver server that lists them in `GET /scancodes`."
 	],
 	"examples": [
 		{
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"A non-User32 driver returns without sending the key",
-						"An empty Argument sends no key",
-						"An unknown key name sends nothing without Sticky"
+						"A session without a UIA driver fails with an error",
+						"An empty Argument fails with an error",
+						"An unknown key name fails before any key is pressed"
 					],
 					"expected_result": "The F5 key is sent to the active native application window, triggering its F5 action such as a refresh.",
 					"notes": "Without a parameter expression, the Argument value is sent as one key name. It is the simplest form of the plugin.",
@@ -137,8 +139,8 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"A non-User32 driver returns without sending keys",
-						"An unknown key name sends an invalid scan code with Sticky",
+						"A session without a UIA driver fails with an error",
+						"An unknown key name fails before any key is pressed",
 						"Sticky with a single key behaves like a normal key press"
 					],
 					"expected_result": "Ctrl and C are held down together and then released, sending the copy shortcut to the active native window.",
@@ -171,8 +173,8 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"A Delay of 0 still waits 100 milliseconds between keys",
-						"A non-User32 driver returns without sending keys",
+						"A Delay of 0 sends the keys without a pause",
+						"A session without a UIA driver fails with an error",
 						"Repeating the same key name sends it once per occurrence"
 					],
 					"expected_result": "The Tab key is pressed three times with 300 milliseconds between presses, moving focus across three fields.",
@@ -205,8 +207,8 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"A non-User32 driver returns without sending keys",
-						"Latin letter names are not mapped in the he-IL layout",
+						"A session without a UIA driver fails with an error",
+						"Latin letters are not part of the he-IL layout and fail with an error",
 						"The he-IL layout must be installed on the machine"
 					],
 					"expected_result": "The driver switches the input language to Hebrew Standard, then Alt and Shift are pressed together, which toggles to the next installed input language.",
@@ -238,7 +240,7 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"A non-User32 driver returns without sending keys",
+						"A session without a UIA driver fails with an error",
 						"Shift is sent as the Left Shift key",
 						"System shortcuts such as Ctrl+Shift+Esc are handled by Windows before the application"
 					],
@@ -273,10 +275,10 @@
 	"parameters": [
 		{
 			"description": [
-				"Sets the pause between keys in milliseconds, given as a number or a time string such as `00:00:00.300`.",
-				"A value of `0`, the default, uses the driver minimum of 100 milliseconds between keys.",
+				"Sets the pause between keys in milliseconds, given as a number or a time string such as `00:00:01`.",
+				"The default is 100 milliseconds. A value of `0` sends the keys without a pause, and 60000 is the highest value.",
 				"With `Sticky`, the pause applies between key presses, and the keys are then released without a pause.",
-				"Increase it when the target application needs more time to process each key."
+				"A negative value, a higher value or a value that is no time fails the rule before a key is pressed."
 			],
 			"mandatory": false,
 			"name": "Delay",
@@ -287,7 +289,8 @@
 				"Names one key to press, such as `Enter`, `Ctrl`, or `F5`; repeat the parameter to send several keys in order.",
 				"When the parameter is omitted, the rule `Argument` value is used as a single key name.",
 				"Common alternate spellings, such as `Delete`, `PageDown`, or `Space`, are accepted and converted before sending.",
-				"Without `Sticky`, an uppercase letter is sent as Shift plus that letter, so use a lowercase letter for a plain key press."
+				"Without `Sticky`, an uppercase letter is sent as Shift plus that letter, so use a lowercase letter for a plain key press.",
+				"A name that is not in the list fails the rule before any key is pressed."
 			],
 			"mandatory": false,
 			"name": "Key",
@@ -645,6 +648,13 @@
 				},
 				{
 					"description": [
+						"Represents the Cancel key.",
+						"It is the key that Windows reports for `Ctrl+Pause`."
+					],
+					"name": "Cancel"
+				},
+				{
+					"description": [
 						"Represents the Caps Lock key.",
 						"Also accepted as `Caps Lock`."
 					],
@@ -659,6 +669,13 @@
 				},
 				{
 					"description": [
+						"Represents the Clear key.",
+						"Most keyboards send it with the keypad 5 key while Num Lock is off."
+					],
+					"name": "Clear"
+				},
+				{
+					"description": [
 						"Represents the left Control key.",
 						"Hold it with `Sticky` for shortcuts such as `Ctrl+C` or `Ctrl+S`."
 					],
@@ -667,7 +684,7 @@
 				{
 					"description": [
 						"Represents the Delete key.",
-						"Also accepted as `Delete` or `Num Del`."
+						"Also accepted as `Delete`. The keypad key is `Num Del`."
 					],
 					"name": "Del"
 				},
@@ -688,7 +705,7 @@
 				{
 					"description": [
 						"Represents the Enter key.",
-						"Also accepted as `Num Enter`, which sends the main Enter key."
+						"Also accepted as `Return`. The keypad key is `Num Enter`."
 					],
 					"name": "Enter"
 				},
@@ -771,6 +788,27 @@
 				},
 				{
 					"description": [
+						"Represents the F11 function key.",
+						"Many applications use it to switch full-screen mode."
+					],
+					"name": "F11"
+				},
+				{
+					"description": [
+						"Represents the F12 function key.",
+						"Many applications use it for Save As or for developer tools."
+					],
+					"name": "F12"
+				},
+				{
+					"description": [
+						"Represents the Help key.",
+						"Most keyboards do not have it, and most applications use `F1` instead."
+					],
+					"name": "Help"
+				},
+				{
+					"description": [
 						"Represents the Home key.",
 						"Use it to move the cursor to the start of a line or list."
 					],
@@ -782,6 +820,20 @@
 						"Also accepted as `Insert`."
 					],
 					"name": "Ins"
+				},
+				{
+					"description": [
+						"Represents the left Alt key.",
+						"Also accepted as `LeftAlt` or `Left Alt`."
+					],
+					"name": "LAlt"
+				},
+				{
+					"description": [
+						"Represents the left Control key.",
+						"Also accepted as `LControl` or `Left Ctrl`."
+					],
+					"name": "LCtrl"
 				},
 				{
 					"description": [
@@ -813,6 +865,125 @@
 				},
 				{
 					"description": [
+						"Represents the Multiply (`*`) key of the numeric keypad.",
+						"It types the multiplication sign in every Num Lock state."
+					],
+					"name": "Num *"
+				},
+				{
+					"description": [
+						"Represents the Add (`+`) key of the numeric keypad.",
+						"It types the plus sign in every Num Lock state."
+					],
+					"name": "Num +"
+				},
+				{
+					"description": [
+						"Represents the Subtract (`-`) key of the numeric keypad.",
+						"It types the minus sign in every Num Lock state."
+					],
+					"name": "Num -"
+				},
+				{
+					"description": [
+						"Represents the Divide (`/`) key of the numeric keypad.",
+						"It types the division sign in every Num Lock state."
+					],
+					"name": "Num /"
+				},
+				{
+					"description": [
+						"Represents the 0 key of the numeric keypad.",
+						"It types the digit only while Num Lock is on."
+					],
+					"name": "Num 0"
+				},
+				{
+					"description": [
+						"Represents the 1 key of the numeric keypad.",
+						"It types the digit only while Num Lock is on."
+					],
+					"name": "Num 1"
+				},
+				{
+					"description": [
+						"Represents the 2 key of the numeric keypad.",
+						"It types the digit only while Num Lock is on."
+					],
+					"name": "Num 2"
+				},
+				{
+					"description": [
+						"Represents the 3 key of the numeric keypad.",
+						"It types the digit only while Num Lock is on."
+					],
+					"name": "Num 3"
+				},
+				{
+					"description": [
+						"Represents the 4 key of the numeric keypad.",
+						"It types the digit only while Num Lock is on."
+					],
+					"name": "Num 4"
+				},
+				{
+					"description": [
+						"Represents the 5 key of the numeric keypad.",
+						"It types the digit only while Num Lock is on."
+					],
+					"name": "Num 5"
+				},
+				{
+					"description": [
+						"Represents the 6 key of the numeric keypad.",
+						"It types the digit only while Num Lock is on."
+					],
+					"name": "Num 6"
+				},
+				{
+					"description": [
+						"Represents the 7 key of the numeric keypad.",
+						"It types the digit only while Num Lock is on."
+					],
+					"name": "Num 7"
+				},
+				{
+					"description": [
+						"Represents the 8 key of the numeric keypad.",
+						"It types the digit only while Num Lock is on."
+					],
+					"name": "Num 8"
+				},
+				{
+					"description": [
+						"Represents the 9 key of the numeric keypad.",
+						"It types the digit only while Num Lock is on."
+					],
+					"name": "Num 9"
+				},
+				{
+					"description": [
+						"Represents the Delete and decimal point key of the numeric keypad.",
+						"It types the decimal point while Num Lock is on, and deletes while it is off."
+					],
+					"name": "Num Del"
+				},
+				{
+					"description": [
+						"Represents the Enter key of the numeric keypad.",
+						"Use it for applications that treat it differently from `Enter`."
+					],
+					"name": "Num Enter"
+				},
+				{
+					"description": [
+						"Represents the Pause key.",
+						"Use it for applications that react to Pause or Break."
+					],
+					"name": "Pause"
+				},
+				{
+					"description": [
 						"Represents the Page Down key.",
 						"Also accepted as `PageDown` or `Page Down`."
 					],
@@ -831,6 +1002,20 @@
 						"Also accepted as `PrintScreen`, `Print Screen`, or `Prnt Scrn`."
 					],
 					"name": "PrtSc"
+				},
+				{
+					"description": [
+						"Represents the right Alt key, which is AltGr on many keyboards.",
+						"Also accepted as `RightAlt` or `Right Alt`."
+					],
+					"name": "RAlt"
+				},
+				{
+					"description": [
+						"Represents the right Control key.",
+						"Also accepted as `RControl` or `Right Ctrl`."
+					],
+					"name": "RCtrl"
 				},
 				{
 					"description": [
@@ -859,6 +1044,13 @@
 						"Also accepted as `ScrollLock` or `Scroll Lock`."
 					],
 					"name": "Scroll"
+				},
+				{
+					"description": [
+						"Represents the Separator key of the numeric keypad.",
+						"Only a few keyboards have it."
+					],
+					"name": "Separator"
 				},
 				{
 					"description": [
@@ -921,7 +1113,7 @@
 				{
 					"description": [
 						"Selects the Hebrew Standard keyboard layout.",
-						"Latin letter names are not mapped in this layout, so use the Hebrew letters or switch to `en-US` for them."
+						"Latin letters are not part of this layout, so use the Hebrew letters or switch to `en-US` for them."
 					],
 					"name": "he-IL"
 				}
@@ -939,6 +1131,26 @@
 			"mandatory": true,
 			"name": "Argument",
 			"type": "String|Expression"
+		},
+		{
+			"default": "Xpath",
+			"description": [
+				"Sets the locator strategy that finds the element of `OnElement`.",
+				"It is ignored when `OnElement` is empty."
+			],
+			"mandatory": false,
+			"name": "Locator",
+			"type": "String"
+		},
+		{
+			"description": [
+				"Names the element that gets the focus before the first key is pressed.",
+				"The rule fails when the element is not found.",
+				"Without it, the keys go to the element that has the focus."
+			],
+			"mandatory": false,
+			"name": "OnElement",
+			"type": "String"
 		}
 	],
 	"protocol": {

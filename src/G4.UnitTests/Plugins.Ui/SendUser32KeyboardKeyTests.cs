@@ -3,6 +3,7 @@ using G4.UnitTests.Framework;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using System;
 using System.Collections.Generic;
 
 namespace G4.UnitTests.Plugins.Ui
@@ -28,8 +29,7 @@ namespace G4.UnitTests.Plugins.Ui
             AssertPlugin<SendUser32KeyboardKey>();
         }
 
-        [TestMethod(DisplayName = "Verify that the SendUser32KeyboardKey action returns without errors " +
-            "when no User32 driver is available.")]
+        [TestMethod(DisplayName = "Verify that the SendUser32KeyboardKey action fails visibly without a UIA driver.")]
         public void SendUser32KeyboardKeyWithoutUser32DriverTest()
         {
             // Arrange: request the test framework's null-driver mode to represent an unsupported automation session.
@@ -37,13 +37,27 @@ namespace G4.UnitTests.Plugins.Ui
             {
                 ["NullDriver"] = true
             };
-            const string ruleJson = @"{""argument"":""{{$ --Key:Enter}}""}";
+            const string ruleJson = """{"argument":"{{$ --Key:Enter}}"}""";
 
-            // Act: invoke the action without a driver so the compatibility guard returns before dispatching input.
-            var response = Invoke<SendUser32KeyboardKey>(ruleJson, capabilities).Response;
+            // Act: invoke the action without a driver.
+            var error = Assert.ThrowsExactly<NotSupportedException>(
+                () => Invoke<SendUser32KeyboardKey>(ruleJson, capabilities)
+            );
 
-            // Assert: unsupported sessions preserve the User32 no-op contract without recording an exception.
-            Assert.IsEmpty(response.Exceptions);
+            // Assert: the message says which session the action needs.
+            Assert.Contains(substring: "needs a UIA driver session", value: error.Message);
+        }
+
+        [TestMethod(DisplayName = "Verify that the keyboard actions run on the simulator without an error.")]
+        public void SendUser32KeyboardKeySimulatorTest()
+        {
+            // Act: run both actions on the simulator, which performs no action.
+            var keyResponse = Invoke<SendUser32KeyboardKey>("""{"argument":"Enter"}""").Response;
+            var textResponse = Invoke<SendUser32Keys>("""{"argument":"text"}""").Response;
+
+            // Assert: a dry run of a flow stays free of errors.
+            Assert.IsEmpty(keyResponse.Exceptions);
+            Assert.IsEmpty(textResponse.Exceptions);
         }
     }
 }
