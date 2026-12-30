@@ -5,7 +5,7 @@ All notable changes to G4 Plugins are documented in this file. The format is bas
 
 ## Unreleased
 
-These changes need the UIA driver server that is released together with them. An older server does not know the keypad
+These changes need the UIA driver server 2026.12.30.52 or later. An older server does not know the keypad
 names, such as `Num Enter`, and does not press them.
 
 ### Added
