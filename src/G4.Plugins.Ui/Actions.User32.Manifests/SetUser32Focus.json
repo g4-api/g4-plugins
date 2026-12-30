@@ -13,7 +13,7 @@
 				"source": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.User32/SetUser32Focus.cs"
 			},
 			"rag": {
-				"description": "SetUser32Focus sets keyboard focus on a native Windows UI element using the User32 API. It locates the target element via XPath and calls SetFocus. If the WebDriver is not User32-compatible or the element is not found, the plugin exits silently without error.",
+				"description": "SetUser32Focus sets keyboard focus on a native Windows UI element using the User32 API. It locates the target element via XPath and calls SetFocus. A session without a UIA driver fails the rule with an error. If the element is not found, the plugin exits silently without error.",
 				"qa": [
 					{
 						"question": "What does SetUser32Focus do?",
@@ -25,7 +25,7 @@
 					},
 					{
 						"question": "What happens when the WebDriver does not support IUser32Driver?",
-						"answer": "The plugin returns an empty response immediately and no action is performed."
+						"answer": "The rule fails with an error that names the driver of the session. No action is performed."
 					},
 					{
 						"question": "What happens when the target element is not found?",
@@ -82,7 +82,7 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"Non-IUser32Driver detected — plugin returns an empty response with no action performed",
+						"A session without a UIA driver fails the rule with an error",
 						"Element not found — SetFocus is not called; the plugin returns silently without error"
 					],
 					"expected_result": "Keyboard focus is set on the element located at `//input[@id='Username']`.",

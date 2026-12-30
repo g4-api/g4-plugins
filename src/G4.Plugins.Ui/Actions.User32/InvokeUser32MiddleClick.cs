@@ -4,7 +4,6 @@ using G4.Extensions;
 using G4.Models;
 using G4.WebDriver.Models;
 using G4.WebDriver.Remote.Interactions;
-using G4.WebDriver.Remote.Uia;
 
 namespace G4.Plugins.Ui.Actions.User32
 {
@@ -15,11 +14,8 @@ namespace G4.Plugins.Ui.Actions.User32
     {
         protected override PluginResponseModel OnSend(PluginDataModel pluginData)
         {
-            // Preserve compatibility with non-native automation sessions by leaving them unchanged.
-            if (WebDriver is not IUser32Driver)
-            {
-                return this.NewPluginResponse();
-            }
+            // Fail when the session cannot send native input, so a flow never goes on without it.
+            this.GetUser32Driver(pluginData);
 
             // Resolve the optional positioning parameters once so mode selection and pointer movement share one contract.
             var offsetX = int.Parse(s: pluginData.Parameters.Get(key: "OffsetX", defaultValue: "0"));

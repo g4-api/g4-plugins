@@ -51,7 +51,7 @@ namespace G4.UnitTests.Plugins.Ui
             Assert.Throws<MissingMandatoryParameterException>(() => Invoke<InvokeUser32ContextClick>(ruleJson));
         }
 
-        [TestMethod(DisplayName = "Verify that InvokeUser32ContextClick returns without errors " +
+        [TestMethod(DisplayName = "Verify that InvokeUser32ContextClick fails " +
             "when no User32 driver is available.")]
         public void ContextClickWithoutUser32DriverTest()
         {
@@ -62,11 +62,10 @@ namespace G4.UnitTests.Plugins.Ui
             };
             const string ruleJson = @"{""pluginName"":""InvokeUser32ContextClick""}";
 
-            // Act: invoke the action without a driver so the compatibility guard returns before target validation.
-            var response = Invoke<InvokeUser32ContextClick>(ruleJson, capabilities).Response;
-
-            // Assert: unsupported sessions preserve the sibling User32 no-op contract without recording an exception.
-            Assert.IsEmpty(response.Exceptions);
+            // Act and Assert: the driver check ends the rule before the target validation.
+            Assert.Throws<NotSupportedException>(
+                () => Invoke<InvokeUser32ContextClick>(ruleJson, capabilities)
+            );
         }
 
         [TestMethod(DisplayName = "Verify that the InvokeUser32ContextClick plugin manifest complies " +
