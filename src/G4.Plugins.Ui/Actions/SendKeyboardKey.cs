@@ -68,8 +68,11 @@ namespace G4.Plugins.Ui.Actions
             // Iterate through each key and send it to the element
             foreach (var key in keys)
             {
-                // Get the corresponding keyboard key
+                // Get the corresponding keyboard key; a name of the User32 actions, such as "PgDn", works too
                 var keyboardKey = GetKeyboardKey(key);
+                keyboardKey = string.IsNullOrEmpty(keyboardKey)
+                    ? GetKeyboardKey(KeyboardKey.Find(label: key)?.WebDriverName)
+                    : keyboardKey;
 
                 // Send the key to the element with or without delay based on the configuration
                 element.SendKeys(keyboardKey, delay);

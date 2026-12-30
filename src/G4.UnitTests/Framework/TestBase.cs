@@ -1187,10 +1187,16 @@ namespace G4.UnitTests.Framework
                 Directory.Delete(directoryPath, recursive: true);
             }
 
+            // Skip the credentials when the run has no Google settings, so other tests run without them.
+            if (!context.Properties.TryGetValue("Google.App.ClientId", out var clientId))
+            {
+                return;
+            }
+
             // Build OAuth credential model from test configuration.
             var oauth = new OAuthCredentialModel
             {
-                ClientId = $"{context.Properties["Google.App.ClientId"]}",
+                ClientId = $"{clientId}",
                 ClientSecret = $"{context.Properties["Google.App.ClientSecret"]}",
                 Domains = $"{context.Properties["Google.App.Domains"]}",
                 Name = $"{context.Properties["Google.App.Name"]}",

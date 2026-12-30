@@ -84,7 +84,7 @@
 					"edge_cases": [
 						"Non-IUser32Driver detected — plugin returns an empty response and no HTTP request is made",
 						"The OS must have the he-IL keyboard layout installed for correct character rendering in the application",
-						"Unsupported locale value — server behavior depends on implementation; it may default or raise an error",
+						"A layout that the server does not support, or that Windows does not switch to, fails the rule",
 						"Subsequent key input steps must also use the he-IL layout for correct character mapping"
 					],
 					"expected_result": "The OS keyboard layout is switched to Hebrew Standard (he-IL) for the current native application session.",
@@ -120,7 +120,7 @@
 				"annotations": {
 					"edge_cases": [
 						"Non-IUser32Driver detected — plugin returns an empty response and no HTTP request is made",
-						"The layout identifier must be a valid BCP-47 locale string; invalid values are sent as-is to the server",
+						"The layout identifier must be a valid BCP-47 locale string; any other value fails the rule with the server's error",
 						"This form does not support combining additional parameters alongside the layout identifier"
 					],
 					"expected_result": "The OS keyboard layout is switched to Hebrew Standard (he-IL) for the current native application session.",

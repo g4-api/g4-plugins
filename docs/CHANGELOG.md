@@ -3,6 +3,35 @@
 All notable changes to G4 Plugins are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+These changes need the UIA driver server that is released together with them. An older server does not know the keypad
+names, such as `Num Enter`, and does not press them.
+
+### Added
+
+- `SendUser32KeyboardKey` focuses the element of `OnElement` before it presses the keys.
+- `SendUser32KeyboardKey` knows `F11`, `F12`, `Pause`, the left and right `Ctrl` and `Alt` keys, and every key of the
+  numeric keypad.
+- `SendKeyboardKey` accepts the key names of `SendUser32KeyboardKey`, such as `PgDn` and `Num 5`.
+
+### Changed
+
+- `SendUser32KeyboardKey` and `SendUser32Keys` fail when the session has no UIA driver. They used to do nothing and
+  report success.
+- `SendUser32KeyboardKey` presses the keypad keys themselves. `Num Enter` and `Num 5` used to press the main keys. A
+  keypad digit types a number only while Num Lock is on.
+- A `Delay` of `0` means no pause. A rule without a `Delay` still pauses 100 milliseconds after each key.
+- An unknown key, a `Delay` outside 0 to 60000 milliseconds or an unsupported layout fails the rule before a key is
+  pressed.
+- `SendUser32Keys` fails for text with a line break. The line break used to be dropped.
+
+### Fixed
+
+- `SendUser32Keys` reports its errors. It used to hide all of them, so a flow went on as if the text was typed.
+- The keyboard actions stop waiting when the driver server does not answer, and report the server's own message.
+- `SendUser32Keys` accepts a time such as `00:00:01` as `Delay`, as documented.
+
 ## 2026.12.29.188
 
 ### Added
