@@ -1,6 +1,7 @@
 ﻿using G4.Models;
 using G4.Plugins;
 using G4.Plugins.Engine;
+using G4.Plugins.Ui.Actions;
 using G4.Plugins.Ui.Actions.User32;
 using G4.UnitTests.Framework;
 using G4.WebDriver.Exceptions;
@@ -19,6 +20,28 @@ namespace G4.UnitTests.Plugins.Ui;
 [TestCategory("UnitTest")]
 public class User32KeyboardInputTests
 {
+    [TestMethod(DisplayName = "Verify that the SendKeyboardKey action sends one key for its WebDriver and its " +
+        "User32 name.")]
+    public void SendKeyboardKeySpellingTest()
+    {
+        // Arrange: one server for each spelling of the Page Down key.
+        var webDriver = new FakeUiaServer();
+        var user32 = new FakeUiaServer();
+
+        // Act: press the key by both names.
+        webDriver.Invoke<SendKeyboardKey>(argument: "PageDown", onElement: "//Edit");
+        user32.Invoke<SendKeyboardKey>(argument: "PgDn", onElement: "//Edit");
+
+        // Assert: the element gets the same W3C key token both times.
+        var expected = webDriver.Requests.Single();
+        Assert.Contains(
+            substring: @"\uE00F",
+            value: expected.Body,
+            StringComparison.OrdinalIgnoreCase
+        );
+        Assert.AreEqual(expected, actual: user32.Requests.Single());
+    }
+
     [TestMethod(DisplayName = "Verify that the SendUser32KeyboardKey action sends the keys and options of a rule.")]
     #region *** Data Set ***
     [DataRow(
@@ -36,8 +59,10 @@ public class User32KeyboardInputTests
     #endregion
     public void SendUser32KeyboardKeyPayloadTest(string argument, string expected)
     {
-        // Act: run the rule on a UIA driver.
+        // Arrange: a server that accepts every request.
         var server = new FakeUiaServer();
+
+        // Act: run the rule on a UIA driver.
         server.Invoke<SendUser32KeyboardKey>(argument, onElement: null);
 
         // Assert: one request, and no focus request because the rule names no element.
@@ -49,19 +74,23 @@ public class User32KeyboardInputTests
     [TestMethod(DisplayName = "Verify that the SendUser32KeyboardKey action focuses the element before the keys.")]
     public void SendUser32KeyboardKeyFocusTest()
     {
-        // Act: run a rule that names an element.
+        // Arrange: a server that accepts every request.
         var server = new FakeUiaServer();
+
+        // Act: run a rule that names an element.
         server.Invoke<SendUser32KeyboardKey>(argument: "Enter", onElement: "//Edit");
 
         // Assert: the focus moves first.
-        var routes = string.Join(", ", server.Requests.Select(i => i.Route));
+        var routes = string.Join(", ", server.Requests.Select(request => request.Route));
         Assert.AreEqual(expected: "element/field/focus, inputs", actual: routes);
     }
 
     [TestMethod(DisplayName = "Verify that the SendUser32KeyboardKey action rejects unusable keys and delays.")]
     #region *** Data Set ***
     [DataRow("[]", "No key")]
-    [DataRow("[null]", "The key ''")]
+    [DataRow("{{$ --Key:}}", "No key")]
+    [DataRow("[null]", "No key")]
+    [DataRow("[\"a\",null]", "The key ''")]
     [DataRow("[1]", "not a list of key names")]
     [DataRow("Entr", "The key 'Entr'")]
     [DataRow("{{$ --Key:Enter --Delay:-1}}", "The delay '-1'")]
@@ -70,14 +99,32 @@ public class User32KeyboardInputTests
     #endregion
     public void SendUser32KeyboardKeyInvalidTest(string argument, string expected)
     {
-        // Act: run the rule on a UIA driver, with an element that must not get the focus.
+        // Arrange: a server that accepts every request.
         var server = new FakeUiaServer();
+
+        // Act: run the rule on a UIA driver, with an element that must not get the focus.
         var error = Assert.ThrowsExactly<InvalidArgumentException>(
             () => server.Invoke<SendUser32KeyboardKey>(argument, onElement: "//Edit")
         );
 
         // Assert: the message names the value, and the server got no request.
         Assert.Contains(substring: expected, value: error.Message);
+        Assert.IsEmpty(server.Requests);
+    }
+
+    [TestMethod(DisplayName = "Verify that a keyboard action names the element that it did not find.")]
+    public void SendUser32KeyboardKeyMissingElementTest()
+    {
+        // Arrange: a server that finds no element. The driver searches for ten seconds before it gives up.
+        var server = new FakeUiaServer { IsElementMissing = true };
+
+        // Act: press a key in the element.
+        var error = Assert.ThrowsExactly<NoSuchElementException>(
+            () => server.Invoke<SendUser32KeyboardKey>(argument: "a", onElement: "//Edit")
+        );
+
+        // Assert: the message names the element, and no key went to another control.
+        Assert.Contains(substring: "//Edit", value: error.Message);
         Assert.IsEmpty(server.Requests);
     }
 
@@ -119,8 +166,10 @@ public class User32KeyboardInputTests
     [TestMethod(DisplayName = "Verify that the SendUser32Keys action focuses the element and sends the text.")]
     public void SendUser32KeysPayloadTest()
     {
-        // Act: type into an element.
+        // Arrange: a server that accepts every request.
         var server = new FakeUiaServer();
+
+        // Act: type into an element.
         server.Invoke<SendUser32Keys>(
             argument: "{{$ --Keys:Hello User32 --Delay:5}}",
             onElement: "//Edit"
@@ -138,11 +187,12 @@ public class User32KeyboardInputTests
     [TestMethod(DisplayName = "Verify that the SwitchKeyboardLayout action sends the layout and reports an error.")]
     public void SwitchKeyboardLayoutTest()
     {
-        // Act: switch the layout on a server that accepts it, and on one that does not.
+        // Arrange: a server that accepts the layout, and one that does not.
         var server = new FakeUiaServer();
-        server.Invoke<SwitchKeyboardLayout>(argument: "he-IL", onElement: null);
-
         var failing = new FakeUiaServer { Error = "The layout is not supported." };
+
+        // Act: switch the layout on both.
+        server.Invoke<SwitchKeyboardLayout>(argument: "he-IL", onElement: null);
         var error = Assert.ThrowsExactly<InvalidArgumentException>(
             () => failing.Invoke<SwitchKeyboardLayout>(argument: "xx", onElement: null)
         );
@@ -190,6 +240,6 @@ public class User32KeyboardInputTests
 
         // Assert: the message names the action and what it needs.
         var expected = $"'{action.Name}' needs a UIA driver session";
-        Assert.Contains(expected, error.Message);
+        Assert.Contains(substring: expected, value: error.Message);
     }
 }

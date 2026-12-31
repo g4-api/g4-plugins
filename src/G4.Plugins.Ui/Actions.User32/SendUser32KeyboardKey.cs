@@ -31,12 +31,13 @@ namespace G4.Plugins.Ui.Actions.User32
         private static string[] NewKeys(string keysData)
         {
             // Read the keys, one or many.
-            var labels = GetLabels();
+            var labels = GetLabels(keysData);
 
             // Require at least one key, because an empty press looks like a success.
-            if (labels == null || labels.Length == 0)
+            if (labels is null or [] or [null or ""])
             {
-                throw new InvalidArgumentException("No key was given. Set the Key parameter or the argument.");
+                const string message = "No key was given. Set the Key parameter or the argument.";
+                throw new InvalidArgumentException(message);
             }
 
             // Accept a named key or one character. The driver knows which characters its layout has.
@@ -48,10 +49,11 @@ namespace G4.Plugins.Ui.Actions.User32
                 }
             }
 
+            // Send one spelling for each key, because the driver knows only its own names.
             return Array.ConvertAll(labels, label => label.ConvertToCanonicalKey());
 
             // Reads the labels, and explains a JSON array that holds something else than text.
-            string[] GetLabels()
+            static string[] GetLabels(string keysData)
             {
                 try
                 {

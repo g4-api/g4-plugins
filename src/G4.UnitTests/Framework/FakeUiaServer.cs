@@ -12,6 +12,7 @@ using System.Net;
 using System.Net.Http;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -22,21 +23,29 @@ namespace G4.UnitTests.Framework;
 /// </summary>
 internal sealed class FakeUiaServer : HttpMessageHandler
 {
+    #region *** Properties   ***
     /// <summary>
-    /// Gets the User32 requests in the order they arrived, as the route after the session and the body.
+    /// Gets the keyboard and User32 requests in the order they arrived, as the route after <c>user32</c> or after the session, and the body.
     /// </summary>
     public ConcurrentQueue<(string Route, string Body)> Requests { get; } = [];
 
     /// <summary>
-    /// Gets or sets a value indicating whether User32 requests never get an answer.
+    /// Gets or sets a value indicating whether keyboard and User32 requests never get an answer.
     /// </summary>
     public bool IsHanging { get; set; }
 
     /// <summary>
-    /// Gets or sets the error message for User32 requests, or <c>null</c> to accept them.
+    /// Gets or sets a value indicating whether every search for an element fails.
+    /// </summary>
+    public bool IsElementMissing { get; set; }
+
+    /// <summary>
+    /// Gets or sets the error message for keyboard and User32 requests, or <c>null</c> to accept them.
     /// </summary>
     public string Error { get; set; }
+    #endregion
 
+    #region *** Methods      ***
     /// <summary>
     /// Runs a keyboard action on a UIA driver that is connected to this server.
     /// </summary>
@@ -47,15 +56,20 @@ internal sealed class FakeUiaServer : HttpMessageHandler
     public PluginResponseModel Invoke<T>(string argument, string onElement) where T : PluginBase
     {
         // Connect a driver whose session already exists. A short limit keeps the test of a hanging server fast.
+        // The client leaves this handler open, because one test can run several rules on the same server.
+        using var httpClient = new HttpClient(handler: this, disposeHandler: false);
         var invoker = new WebDriverCommandInvoker(
             serverAddress: new Uri("http://localhost:4444/wd/hub"),
-            httpClient: new HttpClient(this),
+            httpClient,
             timeout: TimeSpan.FromSeconds(2),
             keepAlive: false
-        );
-        var driver = new UiaDriver(invoker, session: new SessionModel { StartNewSession = false })
+        )
         {
             Session = new SessionIdModel(opaqueKey: "id")
+        };
+        var driver = new UiaDriver(invoker, session: new SessionModel { StartNewSession = false })
+        {
+            Session = invoker.Session
         };
 
         // Create the action the way the engine does, and run one rule.
@@ -84,50 +98,72 @@ internal sealed class FakeUiaServer : HttpMessageHandler
         CancellationToken cancellationToken
     )
     {
-        // Keep User32 requests only. Every other request looks for the element, which always exists.
+        // Keep the requests that type or act. Every other request looks for the element.
         var path = request.RequestUri.AbsolutePath;
-        var isUser32 = path.Contains("/user32/", StringComparison.Ordinal);
+        var isInput = path.Contains("/user32/", StringComparison.Ordinal) ||
+            path.EndsWith("/value", StringComparison.Ordinal);
 
         // Record the request before any answer, so a failed one counts too.
-        if (isUser32)
+        if (isInput)
         {
             var body = request.Content == null
                 ? string.Empty
                 : await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            Requests.Enqueue((path.Replace("/wd/hub/session/id/user32/", string.Empty), body));
+            var route = path
+                .Replace("/wd/hub/session/id/", string.Empty)
+                .Replace("user32/", string.Empty);
+            Requests.Enqueue((route, body));
         }
 
         // Wait until the driver gives up.
-        if (isUser32 && IsHanging)
+        if (isInput && IsHanging)
         {
             await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
         }
 
         // Answer like the server: an element, an error with its reason, or an empty value.
-        var isError = isUser32 && Error != null;
-        const string element = """{"value":{"element-6066-11e4-a52e-4f735466cecf":"field"}}""";
-        var error = $$$"""{"value":{"error":"invalid argument","message":"{{{Error}}}"}}""";
-        var success = isUser32
-            ? """{"value":null}"""
-            : element;
-        var content = isError
-            ? error
-            : success;
-        var statusCode = isError
-            ? HttpStatusCode.BadRequest
-            : HttpStatusCode.OK;
+        var isError = isInput && Error != null;
+        var isMissing = !isInput && IsElementMissing;
+        const string element = """
+            {
+                "value": {
+                    "element-6066-11e4-a52e-4f735466cecf": "field"
+                }
+            }
+            """;
+        const string missingElement = """
+            {
+                "value": {
+                    "error": "no such element",
+                    "message": "The element was not found."
+                }
+            }
+            """;
+        var error = JsonSerializer.Serialize(new
+        {
+            value = new
+            {
+                error = "invalid argument",
+                message = Error
+            }
+        });
+        var (statusCode, content) = (isError, isMissing, isInput) switch
+        {
+            (true, _, _) => (HttpStatusCode.BadRequest, error),
+            (_, true, _) => (HttpStatusCode.NotFound, missingElement),
+            (_, _, true) => (HttpStatusCode.OK, """{"value":null}"""),
+            _ => (HttpStatusCode.OK, element)
+        };
 
         return new HttpResponseMessage(statusCode)
         {
-            Content = new StringContent(
-                content,
-                Encoding.UTF8,
-                mediaType: "application/json"
-            ),
+            Content = new StringContent(content, Encoding.UTF8, mediaType: "application/json"),
             RequestMessage = request
         };
     }
+    #endregion
 
+    #region *** Nested Types ***
     /// <summary>
     /// Stands in for the engine, which a real run creates with the credentials of a G4 user.
     /// </summary>
@@ -146,4 +182,5 @@ internal sealed class FakeUiaServer : HttpMessageHandler
             return null;
         }
     }
+    #endregion
 }

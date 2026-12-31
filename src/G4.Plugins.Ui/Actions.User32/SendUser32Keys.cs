@@ -1,7 +1,6 @@
 ﻿using G4.Attributes;
 using G4.Extensions;
 using G4.Models;
-using G4.WebDriver.Extensions;
 using G4.WebDriver.Remote.Uia;
 
 namespace G4.Plugins.Ui.Actions.User32

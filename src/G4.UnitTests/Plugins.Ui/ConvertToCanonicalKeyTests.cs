@@ -61,7 +61,7 @@ namespace G4.UnitTests.Plugins.Ui
             Assert.AreEqual(expected, actual);
         }
 
-        [TestMethod(DisplayName = "Verify that both keyboard actions share one key identifier for every spelling.")]
+        [TestMethod(DisplayName = "Verify that every spelling of a key leads to its WebDriver name.")]
         #region *** Data Set ***
         [DataRow("PgDn", "PageDown")]
         [DataRow("Page Down", "PageDown")]

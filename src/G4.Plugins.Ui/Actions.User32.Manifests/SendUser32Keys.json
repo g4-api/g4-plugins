@@ -80,7 +80,8 @@
 		"",
 		"- Does not support special keyboard keys such as `Tab`, `Escape`, or function keys. Use `SendUser32KeyboardKey` for those scenarios.",
 		"- Does not support sticky mode or simultaneous key presses. Use `SendUser32KeyboardKey` with the `--Sticky` switch for keyboard shortcuts.",
-		"- Does not type line breaks or characters that the keyboard layout does not have. Such a text fails the rule before anything is typed. Send `Enter` with `SendUser32KeyboardKey` for a line break.",
+		"- Does not type line breaks or characters that the keyboard layout does not have; only the euro sign works in every layout. Such a text fails the rule. Send `Enter` with `SendUser32KeyboardKey` for a line break.",
+		"- Sends a text whose pauses take more than 20 seconds in several parts. When a later part fails, the parts before it are already typed.",
 		"",
 		"### Usage in RPA",
 		"",
@@ -101,8 +102,8 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"An empty Keys parameter falls back to the Argument, and an empty text types nothing",
 						"A session without a UIA driver fails with an error and types nothing",
+						"An empty Keys parameter falls back to the Argument, and an empty text types nothing",
 						"OnElement matches no element, so the rule fails and types nothing",
 						"Target element does not accept keyboard input — characters are sent but the application may ignore them"
 					],
@@ -140,9 +141,9 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"Delay of 0 sends all characters back-to-back without any pause",
-						"A session without a UIA driver fails with an error and types nothing",
 						"A negative Delay, or one above 60000, fails the rule before anything is typed",
+						"A text of more than 40 characters is sent in several parts, because its pauses take more than 20 seconds",
+						"Delay of 0 sends all characters back-to-back without any pause",
 						"OnElement matches no element, so the rule fails and types nothing"
 					],
 					"expected_result": "The text 'Hello User32' is typed character-by-character into the identified native input element with a 500-millisecond pause between each character.",
@@ -180,9 +181,8 @@
 				"annotations": {
 					"edge_cases": [
 						"An unsupported KeyboardLayout value fails the rule, and nothing is typed",
-						"A session without a UIA driver fails with an error and types nothing",
-						"The OS must have the he-IL keyboard layout installed for correct character rendering",
-						"No OnElement provided — text is sent to whichever element currently holds focus in the application"
+						"No OnElement provided — text is sent to whichever element currently holds focus in the application",
+						"The OS must have the he-IL keyboard layout installed for correct character rendering"
 					],
 					"expected_result": "The Hebrew text 'שלום' is typed character-by-character into the currently focused native application element using the Hebrew Standard keyboard layout.",
 					"notes": "When OnElement is omitted, the plugin sends keystrokes to the element that currently has focus. This is useful after a prior step has already focused the target. KeyboardLayout:he-IL instructs the server to map characters using the Hebrew Standard scan code table.",
@@ -218,6 +218,7 @@
 	"namespace": "G4.Plugins.Ui",
 	"parameters": [
 		{
+			"default": "100",
 			"description": [
 				"Specifies the pause in milliseconds between typing each consecutive character.",
 				"Accepts a time string such as `00:00:01` or a number of milliseconds.",
