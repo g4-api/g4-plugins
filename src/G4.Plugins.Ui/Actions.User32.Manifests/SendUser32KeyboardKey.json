@@ -101,7 +101,7 @@
 		"",
 		"Keypad digits such as `Num 5` type a number only while Num Lock is on. The keypad names, `Cancel`, `Clear`, `Help`, `Pause` and the left and right `Ctrl` and `Alt` names need UIA driver server 2026.12.30.52 or later.",
 		"",
-		"Keys whose pauses take more than 20 seconds are sent in several parts, unless `Sticky` is set. When a later part fails, the keys before it are already pressed."
+		"Keys that take more than about 20 seconds to send are sent in several parts, unless `Sticky` is set. When a later part fails, the keys before it are already pressed."
 	],
 	"examples": [
 		{

@@ -26,7 +26,7 @@ It is designed for automation scenarios that require character-by-character text
 - Does not support special keyboard keys such as `Tab`, `Escape`, or function keys. Use `SendUser32KeyboardKey` for those scenarios.
 - Does not support sticky mode or simultaneous key presses. Use `SendUser32KeyboardKey` with the `--Sticky` switch for keyboard shortcuts.
 - Does not type line breaks or characters that the keyboard layout does not have; only the euro sign works in every layout. Such a text fails the rule. Send `Enter` with `SendUser32KeyboardKey` for a line break.
-- Sends a text whose pauses take more than 20 seconds in several parts. When a later part fails, the parts before it are already typed.
+- Sends a text that takes more than about 20 seconds to type in several parts. When a later part fails, the parts before it are already typed.
 
 ### Usage in RPA
 
