@@ -5,6 +5,11 @@ All notable changes to G4 Plugins are documented in this file. The format is bas
 
 ## Unreleased
 
+### Changed
+
+- The plugins use the engine packages 2026.12.31.4. Long keyboard input with short pauses is sent in parts, so the request
+  no longer times out.
+
 ### Fixed
 
 - `SendUser32KeyboardKey` and `SendUser32Keys` name the element that they did not find. They used to report only that the
