@@ -99,7 +99,9 @@
 		"",
 		"### Limitations",
 		"",
-		"Keypad digits such as `Num 5` type a number only while Num Lock is on. The keypad names and the separate left and right modifiers need a UIA driver server that lists them in `GET /scancodes`."
+		"Keypad digits such as `Num 5` type a number only while Num Lock is on. The keypad names, `Cancel`, `Clear`, `Help`, `Pause` and the left and right `Ctrl` and `Alt` names need UIA driver server 2026.12.30.52 or later.",
+		"",
+		"Keys whose pauses take more than 20 seconds are sent in several parts, unless `Sticky` is set. When a later part fails, the keys before it are already pressed."
 	],
 	"examples": [
 		{
@@ -139,7 +141,6 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"A session without a UIA driver fails with an error",
 						"An unknown key name fails before any key is pressed",
 						"Sticky with a single key behaves like a normal key press"
 					],
@@ -174,7 +175,6 @@
 				"annotations": {
 					"edge_cases": [
 						"A Delay of 0 sends the keys without a pause",
-						"A session without a UIA driver fails with an error",
 						"Repeating the same key name sends it once per occurrence"
 					],
 					"expected_result": "The Tab key is pressed three times with 300 milliseconds between presses, moving focus across three fields.",
@@ -207,8 +207,7 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"A session without a UIA driver fails with an error",
-						"Latin letters are not part of the he-IL layout and fail with an error",
+						"Lowercase Latin letters are not part of the he-IL layout and fail with an error",
 						"The he-IL layout must be installed on the machine"
 					],
 					"expected_result": "The driver switches the input language to Hebrew Standard, then Alt and Shift are pressed together, which toggles to the next installed input language.",
@@ -240,7 +239,6 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"A session without a UIA driver fails with an error",
 						"Shift is sent as the Left Shift key",
 						"System shortcuts such as Ctrl+Shift+Esc are handled by Windows before the application"
 					],
@@ -268,12 +266,46 @@
 				"argument": "{{$ --Key:Ctrl --Key:Shift --Key:Esc --Sticky}}",
 				"pluginName": "SendUser32KeyboardKey"
 			}
+		},
+		{
+			"context": {
+				"annotations": {
+					"edge_cases": [
+						"The element ignores the focus request without an error, so the key goes to the control that keeps the focus",
+						"The element is not found, so the rule fails when the search time ends and no key is pressed"
+					],
+					"expected_result": "The search field has the focus, and the Enter key is pressed in it.",
+					"notes": "OnElement names the element that gets the focus before the first key. Locator defaults to Xpath.",
+					"use_case": "focus_element_then_press_key",
+					"version": "4"
+				},
+				"labels": [
+					"ElementTargeting",
+					"Focus",
+					"KeyboardInput",
+					"NativeApp",
+					"User32"
+				]
+			},
+			"description": [
+				"### Press a key in one element",
+				"",
+				"Focus the edit field named `Search` and press `Enter` in it.",
+				"Without `onElement`, the key goes to the element that has the focus."
+			],
+			"rule": {
+				"$type": "Action",
+				"argument": "Enter",
+				"onElement": "//Edit[@Name='Search']",
+				"pluginName": "SendUser32KeyboardKey"
+			}
 		}
 	],
 	"key": "SendUser32KeyboardKey",
 	"namespace": "G4.Plugins.Ui",
 	"parameters": [
 		{
+			"default": "100",
 			"description": [
 				"Sets the pause between keys in milliseconds, given as a number or a time string such as `00:00:01`.",
 				"The default is 100 milliseconds. A value of `0` sends the keys without a pause, and 60000 is the highest value.",
@@ -290,7 +322,7 @@
 				"When the parameter is omitted, the rule `Argument` value is used as a single key name.",
 				"Common alternate spellings, such as `Delete`, `PageDown`, or `Space`, are accepted and converted before sending.",
 				"Without `Sticky`, an uppercase letter is sent as Shift plus that letter, so use a lowercase letter for a plain key press.",
-				"A name that is not in the list fails the rule before any key is pressed."
+				"An unknown key name fails the rule before any key is pressed. A character that the layout does not have fails it too."
 			],
 			"mandatory": false,
 			"name": "Key",
@@ -383,70 +415,70 @@
 				{
 					"description": [
 						"Represents the `0` key on the main keyboard row.",
-						"Also accepted as `Num 0`, which sends the same main-row key."
+						"The keypad key is `Num 0`."
 					],
 					"name": "0"
 				},
 				{
 					"description": [
 						"Represents the `1` key on the main keyboard row.",
-						"Also accepted as `Num 1`, which sends the same main-row key."
+						"The keypad key is `Num 1`."
 					],
 					"name": "1"
 				},
 				{
 					"description": [
 						"Represents the `2` key on the main keyboard row.",
-						"Also accepted as `Num 2`, which sends the same main-row key."
+						"The keypad key is `Num 2`."
 					],
 					"name": "2"
 				},
 				{
 					"description": [
 						"Represents the `3` key on the main keyboard row.",
-						"Also accepted as `Num 3`, which sends the same main-row key."
+						"The keypad key is `Num 3`."
 					],
 					"name": "3"
 				},
 				{
 					"description": [
 						"Represents the `4` key on the main keyboard row.",
-						"Also accepted as `Num 4`, which sends the same main-row key."
+						"The keypad key is `Num 4`."
 					],
 					"name": "4"
 				},
 				{
 					"description": [
 						"Represents the `5` key on the main keyboard row.",
-						"Also accepted as `Num 5`, which sends the same main-row key."
+						"The keypad key is `Num 5`."
 					],
 					"name": "5"
 				},
 				{
 					"description": [
 						"Represents the `6` key on the main keyboard row.",
-						"Also accepted as `Num 6`, which sends the same main-row key."
+						"The keypad key is `Num 6`."
 					],
 					"name": "6"
 				},
 				{
 					"description": [
 						"Represents the `7` key on the main keyboard row.",
-						"Also accepted as `Num 7`, which sends the same main-row key."
+						"The keypad key is `Num 7`."
 					],
 					"name": "7"
 				},
 				{
 					"description": [
 						"Represents the `8` key on the main keyboard row.",
-						"Also accepted as `Num 8`, which sends the same main-row key."
+						"The keypad key is `Num 8`."
 					],
 					"name": "8"
 				},
 				{
 					"description": [
 						"Represents the `9` key on the main keyboard row.",
-						"Also accepted as `Num 9`, which sends the same main-row key."
+						"The keypad key is `Num 9`."
 					],
 					"name": "9"
 				},
@@ -656,6 +688,7 @@
 				{
 					"description": [
 						"Represents the Caps Lock key.",
+						"Write its name as `CapsLock`.",
 						"Also accepted as `Caps Lock`."
 					],
 					"name": "CapsLock"
@@ -824,6 +857,7 @@
 				{
 					"description": [
 						"Represents the left Alt key.",
+						"Write its name as `LAlt`.",
 						"Also accepted as `LeftAlt` or `Left Alt`."
 					],
 					"name": "LAlt"
@@ -831,6 +865,7 @@
 				{
 					"description": [
 						"Represents the left Control key.",
+						"Write its name as `LCtrl`.",
 						"Also accepted as `LControl` or `Left Ctrl`."
 					],
 					"name": "LCtrl"
@@ -845,6 +880,7 @@
 				{
 					"description": [
 						"Represents the Left Shift key.",
+						"Write its name as `LShift`.",
 						"Hold it with `Sticky` to combine it with another key."
 					],
 					"name": "LShift"
@@ -852,6 +888,7 @@
 				{
 					"description": [
 						"Represents the left Windows key.",
+						"Write its name as `LWin`.",
 						"Hold it with `Sticky` for shortcuts such as `LWin+E` or `LWin+R`."
 					],
 					"name": "LWin"
@@ -866,13 +903,15 @@
 				{
 					"description": [
 						"Represents the Multiply (`*`) key of the numeric keypad.",
-						"It types the multiplication sign in every Num Lock state."
+						"Write its name as `Num *`.",
+						"It types `*` in every Num Lock state."
 					],
 					"name": "Num *"
 				},
 				{
 					"description": [
 						"Represents the Add (`+`) key of the numeric keypad.",
+						"Write its name as `Num +`.",
 						"It types the plus sign in every Num Lock state."
 					],
 					"name": "Num +"
@@ -880,6 +919,7 @@
 				{
 					"description": [
 						"Represents the Subtract (`-`) key of the numeric keypad.",
+						"Write its name as `Num -`.",
 						"It types the minus sign in every Num Lock state."
 					],
 					"name": "Num -"
@@ -887,13 +927,15 @@
 				{
 					"description": [
 						"Represents the Divide (`/`) key of the numeric keypad.",
-						"It types the division sign in every Num Lock state."
+						"Write its name as `Num /`.",
+						"It types `/` in every Num Lock state."
 					],
 					"name": "Num /"
 				},
 				{
 					"description": [
 						"Represents the 0 key of the numeric keypad.",
+						"Write its name as `Num 0`.",
 						"It types the digit only while Num Lock is on."
 					],
 					"name": "Num 0"
@@ -901,6 +943,7 @@
 				{
 					"description": [
 						"Represents the 1 key of the numeric keypad.",
+						"Write its name as `Num 1`.",
 						"It types the digit only while Num Lock is on."
 					],
 					"name": "Num 1"
@@ -908,6 +951,7 @@
 				{
 					"description": [
 						"Represents the 2 key of the numeric keypad.",
+						"Write its name as `Num 2`.",
 						"It types the digit only while Num Lock is on."
 					],
 					"name": "Num 2"
@@ -915,6 +959,7 @@
 				{
 					"description": [
 						"Represents the 3 key of the numeric keypad.",
+						"Write its name as `Num 3`.",
 						"It types the digit only while Num Lock is on."
 					],
 					"name": "Num 3"
@@ -922,6 +967,7 @@
 				{
 					"description": [
 						"Represents the 4 key of the numeric keypad.",
+						"Write its name as `Num 4`.",
 						"It types the digit only while Num Lock is on."
 					],
 					"name": "Num 4"
@@ -929,6 +975,7 @@
 				{
 					"description": [
 						"Represents the 5 key of the numeric keypad.",
+						"Write its name as `Num 5`.",
 						"It types the digit only while Num Lock is on."
 					],
 					"name": "Num 5"
@@ -936,6 +983,7 @@
 				{
 					"description": [
 						"Represents the 6 key of the numeric keypad.",
+						"Write its name as `Num 6`.",
 						"It types the digit only while Num Lock is on."
 					],
 					"name": "Num 6"
@@ -943,6 +991,7 @@
 				{
 					"description": [
 						"Represents the 7 key of the numeric keypad.",
+						"Write its name as `Num 7`.",
 						"It types the digit only while Num Lock is on."
 					],
 					"name": "Num 7"
@@ -950,6 +999,7 @@
 				{
 					"description": [
 						"Represents the 8 key of the numeric keypad.",
+						"Write its name as `Num 8`.",
 						"It types the digit only while Num Lock is on."
 					],
 					"name": "Num 8"
@@ -957,6 +1007,7 @@
 				{
 					"description": [
 						"Represents the 9 key of the numeric keypad.",
+						"Write its name as `Num 9`.",
 						"It types the digit only while Num Lock is on."
 					],
 					"name": "Num 9"
@@ -964,6 +1015,7 @@
 				{
 					"description": [
 						"Represents the Delete and decimal point key of the numeric keypad.",
+						"Write its name as `Num Del`.",
 						"It types the decimal point while Num Lock is on, and deletes while it is off."
 					],
 					"name": "Num Del"
@@ -971,6 +1023,7 @@
 				{
 					"description": [
 						"Represents the Enter key of the numeric keypad.",
+						"Write its name as `Num Enter`.",
 						"Use it for applications that treat it differently from `Enter`."
 					],
 					"name": "Num Enter"
@@ -985,6 +1038,7 @@
 				{
 					"description": [
 						"Represents the Page Down key.",
+						"Write its name as `PgDn`.",
 						"Also accepted as `PageDown` or `Page Down`."
 					],
 					"name": "PgDn"
@@ -992,6 +1046,7 @@
 				{
 					"description": [
 						"Represents the Page Up key.",
+						"Write its name as `PgUp`.",
 						"Also accepted as `PageUp` or `Page Up`."
 					],
 					"name": "PgUp"
@@ -999,6 +1054,7 @@
 				{
 					"description": [
 						"Represents the Print Screen key.",
+						"Write its name as `PrtSc`.",
 						"Also accepted as `PrintScreen`, `Print Screen`, or `Prnt Scrn`."
 					],
 					"name": "PrtSc"
@@ -1006,6 +1062,7 @@
 				{
 					"description": [
 						"Represents the right Alt key, which is AltGr on many keyboards.",
+						"Write its name as `RAlt`.",
 						"Also accepted as `RightAlt` or `Right Alt`."
 					],
 					"name": "RAlt"
@@ -1013,6 +1070,7 @@
 				{
 					"description": [
 						"Represents the right Control key.",
+						"Write its name as `RCtrl`.",
 						"Also accepted as `RControl` or `Right Ctrl`."
 					],
 					"name": "RCtrl"
@@ -1027,6 +1085,7 @@
 				{
 					"description": [
 						"Represents the Right Shift key.",
+						"Write its name as `RShift`.",
 						"Hold it with `Sticky` to combine it with another key."
 					],
 					"name": "RShift"
@@ -1034,6 +1093,7 @@
 				{
 					"description": [
 						"Represents the right Windows key.",
+						"Write its name as `RWin`.",
 						"Hold it with `Sticky` to combine it with another key."
 					],
 					"name": "RWin"

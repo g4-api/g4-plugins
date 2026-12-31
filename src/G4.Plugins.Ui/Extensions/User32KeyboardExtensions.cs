@@ -1,7 +1,6 @@
 ﻿using G4.Models;
 using G4.Plugins;
 using G4.WebDriver.Exceptions;
-using G4.WebDriver.Extensions;
 using G4.WebDriver.Remote.Uia;
 
 using System;
@@ -13,6 +12,7 @@ namespace G4.Extensions;
 /// </summary>
 internal static class User32KeyboardExtensions
 {
+    #region *** Methods      ***
     /// <summary>
     /// Gets the driver of the session as one that sends native input.
     /// </summary>
@@ -43,6 +43,7 @@ internal static class User32KeyboardExtensions
     /// <exception cref="NotSupportedException">The driver of the session cannot send native input.</exception>
     /// <exception cref="InvalidArgumentException">A parameter or a key is not supported.</exception>
     /// <exception cref="NoSuchElementException">The requested element was not found.</exception>
+    /// <exception cref="WebDriverTimeoutException">The server did not answer the input in time.</exception>
     public static void SendUser32KeyboardInput(
         this PluginBase plugin,
         PluginDataModel pluginData,
@@ -52,7 +53,7 @@ internal static class User32KeyboardExtensions
         // Stop when the session cannot type.
         var driver = plugin.GetUser32Driver(pluginData);
 
-        // Check the options before the focus moves, so a wrong rule changes nothing on the screen.
+        // Check the delay before the focus moves, so a wrong one changes nothing on the screen.
         request.Options = new User32KeyboardInputOptions
         {
             Delay = GetDelay(pluginData),
@@ -64,7 +65,7 @@ internal static class User32KeyboardExtensions
         };
 
         // Focus the requested element. Without it, the keys go to the element that has the focus.
-        var element = plugin.GetUser32Element(pluginData);
+        var element = GetElement(plugin, pluginData);
         var isMissing = element == null && !string.IsNullOrEmpty(pluginData.Rule.OnElement);
 
         // Stop when the element is missing, because the keys land in another control. The simulator has no elements.
@@ -73,6 +74,7 @@ internal static class User32KeyboardExtensions
             throw new NoSuchElementException($"The element '{pluginData.Rule.OnElement}' was not found.");
         }
 
+        // Move the focus after the local checks. The server can still reject the layout or a character.
         element?.SetFocus();
         driver.SendKeyboardInput(request);
     }
@@ -97,8 +99,25 @@ internal static class User32KeyboardExtensions
             return (int)delay;
         }
 
+        // Name the rejected value and the range, so the rule can be corrected.
         var message = $"The delay '{value}' is not supported. " +
             $"Use a time from 0 to {User32KeyboardInputOptions.MaxDelay} milliseconds.";
         throw new InvalidArgumentException(message);
     }
+
+    // Finds the requested element, or returns null when the rule names none.
+    private static IUser32Element GetElement(PluginBase plugin, PluginDataModel pluginData)
+    {
+        // Report a search that ran out of time as a missing element, because that names the element to correct.
+        try
+        {
+            return plugin.GetUser32Element(pluginData);
+        }
+        catch (WebDriverTimeoutException e)
+        {
+            var message = $"The element '{pluginData.Rule.OnElement}' was not found in time.";
+            throw new NoSuchElementException(message, innerException: e);
+        }
+    }
+    #endregion
 }

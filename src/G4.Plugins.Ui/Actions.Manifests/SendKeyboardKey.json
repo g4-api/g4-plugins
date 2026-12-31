@@ -36,7 +36,7 @@
 					},
 					{
 						"question": "How does the Delay parameter apply to key sequences?",
-						"answer": "The Delay is applied after each individual key send within the sequence, not as a single total pause. Both millisecond numbers (e.g., 500) and TimeSpan strings (e.g., 00:00:00.500) are accepted."
+						"answer": "The Delay is applied after each individual key send within the sequence, not as a single total pause. Both millisecond numbers (e.g., 500) and TimeSpan strings (e.g., 00:00:01) are accepted."
 					},
 					{
 						"question": "Can a key be provided as a direct argument without using the --Key parameter?",
@@ -106,7 +106,7 @@
 			"context": {
 				"annotations": {
 					"edge_cases": [
-						"Key name does not match any WebDriver constant — GetKeyboardKey resolves to an unrecognized value and the element receives an unexpected character",
+						"Key name is unknown, or the G4 WebDriver client does not have the key — nothing is sent and no error is reported",
 						"Element is not found — NoSuchElementException is recorded and no key is sent",
 						"Element is not interactable at the time of key send — WebDriver raises an ElementNotInteractableException",
 						"Element is in a read-only state — the key event is dispatched but produces no visible change",
@@ -147,7 +147,7 @@
 				"annotations": {
 					"edge_cases": [
 						"Delay value exceeds the implicit wait timeout — the session may time out between key sends",
-						"One key in the sequence is unrecognized — GetKeyboardKey resolves it to an unexpected value; subsequent keys are still sent",
+						"One key in the sequence is unrecognized — it sends nothing and reports no error; subsequent keys are still sent",
 						"Element becomes stale between key sends — a StaleElementReferenceException may interrupt the loop mid-sequence",
 						"Delay is 0 — keys are sent back-to-back with no pause between them",
 						"Element loses focus between key sends — subsequent keys may not register on the intended element",
@@ -245,7 +245,7 @@
 			"default": "0",
 			"description": [
 				"Delay sets the duration to pause after each individual key send within the sequence.",
-				"It accepts a number of milliseconds (e.g., 500) or a TimeSpan string (e.g., 00:00:00.500) to emulate human typing pacing.",
+				"It accepts a number of milliseconds (e.g., 500) or a TimeSpan string (e.g., 00:00:01) to emulate human typing pacing.",
 				"When absent or zero, keys are sent back-to-back with no pause between them."
 			],
 			"mandatory": false,
@@ -257,7 +257,8 @@
 				"Key specifies the name of a keyboard key to send to the target element.",
 				"It can be repeated to build a multi-key sequence dispatched in the order the parameters appear.",
 				"When Key is absent, the action uses the full argument string as a single key name.",
-				"The key names of `SendUser32KeyboardKey`, such as `PgDn` or `Num 5`, are accepted too."
+				"The key names of `SendUser32KeyboardKey`, such as `PgDn` or `Num 5`, are accepted too when the G4 WebDriver client has the key.",
+				"The G4 WebDriver client has no `Center`, `CapsLock`, `Num`, `Num Enter`, `PrtSc`, `Scroll`, `RAlt`, `RCtrl`, `RShift` or `RWin`. These names and single characters send nothing and report no error."
 			],
 			"mandatory": false,
 			"name": "Key",
