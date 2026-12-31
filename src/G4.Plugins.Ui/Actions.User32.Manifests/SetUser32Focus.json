@@ -13,7 +13,7 @@
 				"source": "https://github.com/g4-api/g4-plugins/blob/main/src/G4.Plugins.Ui/Actions.User32/SetUser32Focus.cs"
 			},
 			"rag": {
-				"description": "SetUser32Focus sets keyboard focus on a native Windows UI element using the User32 API. It locates the target element via XPath and calls SetFocus. A session without a UIA driver fails the rule with an error. If the element is not found, the plugin exits silently without error.",
+				"description": "SetUser32Focus sets keyboard focus on a native Windows UI element using the User32 API. It locates the target element via XPath and calls SetFocus. A session without a UIA driver fails the rule with an error. If the element is not found, the rule fails when the search time ends. A rule without OnElement does nothing.",
 				"qa": [
 					{
 						"question": "What does SetUser32Focus do?",
@@ -29,7 +29,7 @@
 					},
 					{
 						"question": "What happens when the target element is not found?",
-						"answer": "The plugin silently skips the SetFocus call and returns an empty response without throwing an error."
+						"answer": "The rule fails with an error when the search time ends, and the focus does not move. Only a rule without OnElement does nothing and reports success."
 					}
 				]
 			},
@@ -59,7 +59,8 @@
 		"| Feature          | Description                                                                                             |",
 		"|------------------|---------------------------------------------------------------------------------------------------------|",
 		"| Set Focus Action | Activates the target UI element by setting keyboard focus on it, preparing it for further interactions. |",
-		"| Silent Skip      | If the target element is not found, the plugin exits silently without raising an error.                 |",
+		"| Missing Element  | Fails with an error when the target element is not found within the search time.                        |",
+		"| Safe Guard       | Fails with an error when the session has no UIA driver.                                                 |",
 		"",
 		"### Usage in RPA",
 		"",
@@ -83,7 +84,7 @@
 				"annotations": {
 					"edge_cases": [
 						"A session without a UIA driver fails the rule with an error",
-						"Element not found — SetFocus is not called; the plugin returns silently without error"
+						"The element is not found, so the rule fails when the search time ends and the focus does not move"
 					],
 					"expected_result": "Keyboard focus is set on the element located at `//input[@id='Username']`.",
 					"notes": "The plugin locates the element via the Xpath locator and calls SetFocus. The Locator property defaults to Xpath and does not need to be specified explicitly.",

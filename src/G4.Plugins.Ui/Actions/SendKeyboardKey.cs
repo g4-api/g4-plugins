@@ -68,7 +68,8 @@ namespace G4.Plugins.Ui.Actions
             // Iterate through each key and send it to the element
             foreach (var key in keys)
             {
-                // Get the corresponding keyboard key; a name of the User32 actions, such as "PgDn", works too
+                // Get the corresponding keyboard key; a User32 name, such as "PgDn", works too when WebDriver has the key.
+                // Keys that WebDriver does not have, such as "CapsLock", send nothing.
                 var keyboardKey = GetKeyboardKey(key);
                 keyboardKey = string.IsNullOrEmpty(keyboardKey)
                     ? GetKeyboardKey(KeyboardKey.Find(label: key)?.WebDriverName)
